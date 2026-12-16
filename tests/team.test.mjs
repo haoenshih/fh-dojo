@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {teamRoster,teamActions,findTeams,teamHistory,teamCategoryStats} from '../lib/team.mjs';
+const teams=[{id:'t',name:'疾風',owner_id:'a',tag:'WIND',recruiting:true},{id:'u',name:'星辰',owner_id:'b',recruiting:false}];
+const req=[{team_id:'t',player_id:'b',status:'accepted'},{team_id:'t',player_id:'a',status:'accepted'},{team_id:'t',player_id:'c',status:'invited'},{team_id:'t',player_id:'d',status:'left'}];
+test('名單排除邀請、退出及重複隊長',()=>assert.deepEqual(teamRoster(teams[0],req),['a','b']));
+test('邀請、申請、退出與重新申請按鈕遵循狀態',()=>{assert.deepEqual(teamActions(teams[0],req[2],'c'),['accept_invite','reject_invite']);assert.deepEqual(teamActions(teams[0],req[3],'d'),['apply']);assert.deepEqual(teamActions(teams[1],null,'a'),[]);assert.deepEqual(teamActions(teams[0],req[0],'b'),['leave']);assert.deepEqual(teamActions(teams[0],null,'a'),[])});
+test('戰隊搜尋與我的戰隊、招募篩選',()=>{assert.equal(findTeams(teams,req,'b',{scope:'mine'}).length,2);assert.equal(findTeams(teams,req,'c',{scope:'mine'}).length,0);assert.equal(findTeams(teams,req,'d',{scope:'recruiting',search:'wind'}).length,1)});
+const data={events:[{id:'e',sport:'寶可夢卡牌',participant_mode:'team',status:'finished',champion:'a',starts_at:'2027-01-01'}],matches:[{event_id:'e',status:'done',a:'a',b:'c',winner:'a',score_a:2,score_b:0}],event_teams:[{team_id:'t',event_id:'e',captain_id:'a',team_name:'舊隊名'},{team_id:'u',event_id:'e',captain_id:'c',team_name:'舊對手'}],event_team_members:[{event_id:'e',captain_id:'a',player_id:'d'}]};
+test('歷史成員與隊名使用賽事快照，不受退出或改名影響',()=>{const h=teamHistory(data,'t')[0];assert.equal(h.teamName,'舊隊名');assert.deepEqual(h.roster,['d']);assert.equal(h.champion,true);assert.equal(h.wins,1)});
+test('戰隊各項目排名獨立且冠軍計入歷史',()=>{const s=teamCategoryStats(data,'t');assert.equal(s.find(x=>x.sport==='寶可夢卡牌').points,3);assert.equal(s.find(x=>x.sport==='戰鬥陀螺').points,0);assert.equal(s.find(x=>x.sport==='寶可夢卡牌').champions,1)});
