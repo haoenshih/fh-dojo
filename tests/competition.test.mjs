@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createEventPayload,ruleLabel,scoreLimit} from '../lib/competition.mjs';
+const base={sport:'寶可夢卡牌',participant_mode:'individual',score_rule:'bo3',format:'swiss',starts_at:'2027-01-01T14:00',capacity:'32',fee:'250',stations:'2',target_score:'4',swiss_rounds:'4',group_count:'2',team_size:'2',heat_size:'4',heat_advancers:'2',custom_rule:'',score_direction:'higher',revival_enabled:'on'};
+test('BO1 / BO3 / BO5 勝局正確且不啟用瑞士制復活券',()=>{for(const [rule,n] of [['bo1',1],['bo3',2],['bo5',3]]){let e=createEventPayload({...base,score_rule:rule});assert.equal(e.target_score,n);assert.equal(scoreLimit(e),n);assert.equal(e.revival_enabled,false)}});
+test('多人賽固定多人分組賽制',()=>{const e=createEventPayload({...base,participant_mode:'multi',score_rule:'custom',custom_rule:'越低越好',score_direction:'lower'});assert.equal(e.format,'heats');assert.equal(e.score_direction,'lower');assert.match(ruleLabel(e),/低分/);assert.equal(e.revival_enabled,false)});
+test('自訂項目必須填入名稱及勝負規則',()=>{assert.throws(()=>createEventPayload({...base,sport:'custom',custom_sport:''}));assert.throws(()=>createEventPayload({...base,score_rule:'custom'}));assert.equal(createEventPayload({...base,sport:'custom',custom_sport:' 競速 '}).sport,'競速')});
+test('多人每組晉級數不得超過每組一半',()=>assert.throws(()=>createEventPayload({...base,participant_mode:'multi',heat_size:'3',heat_advancers:'2'})));
