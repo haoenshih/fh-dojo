@@ -2,6 +2,7 @@
 import {useState,useCallback,useEffect,useRef} from 'react';
 import DuelCatalog from './duel-catalog.jsx';
 import DuelRooms from './duel-rooms.jsx';
+import DuelStats from './duel-stats.jsx';
 import {BUCKET,EFFECTS,TARGETS} from '../lib/duel-catalog.mjs';
 import {blankLineup,characterOptions,changeCharacter,toggleSkill,lineupIssues,confirmRevision,lineupPayload} from '../lib/duel-lineups.mjs';
 const replace=(arr,i,v)=>arr.map((x,j)=>i===j?v:x);
@@ -50,10 +51,10 @@ function Lineups({db,user,login}){
  <h3>已儲存編隊</h3>
  {!lineups.length&&!loading&&<div className="empty">尚未建立編隊。</div>}
  <div className="lineup-saved">{lineups.map(row=>{const problems=lineupIssues(row,catalog);return <article className="panel" key={row.id}><div className="section-title"><h3>{row.name}</h3><span className={'pill '+(!problems.length?'open':'')}>{problems.length?'需要重新確認':'配置完整'}</span></div><div className="lineup-three">{row.slots.map((s,i)=>{const c=catalog.find(r=>r.id===s.character_id);return <div key={i}><CardArt db={db} c={c}/><strong>{c?.name||s.character_name||'不可用角色'}</strong><small>{i===row.starter?'初始上場':'備戰'} · {s.skill_ids.length}/4</small><small>{c?s.skill_ids.map(id=>c.skills.find(x=>x.id===id)?.name||'已移除招式').join('、'):'角色目前不可用'}</small></div>})}</div>{problems.length>0&&<p>{problems[0]}</p>}<div className="actions"><button disabled={busy||loading} onClick={()=>edit(row)}>編輯</button><button className="secondary" disabled={busy||loading} onClick={()=>remove(row)}>刪除</button></div></article>})}</div>
- <p className="muted">編隊只對自己可見。目前是常用陣容設定，尚未開啟正式對戰及賽前鎖定。</p></div>
+ <p className="muted">編隊只對自己可見；可在正式決鬥房間鎖定常用陣容或建立本場編隊。</p></div>
 }
 export default function DuelHub(props){
  const [view,setView]=useState(props.inviteCode?'rooms':'catalog');
  function switchView(v){if(v===view)return;if(view==='lineups'&&!confirm('離開編隊？尚未儲存的修改不會保留。'))return;setView(v)}
- return <><div className="duel-hub-nav" aria-label="決鬥中心"><button className={view==='catalog'?'':'secondary'} aria-pressed={view==='catalog'} onClick={()=>switchView('catalog')}>角色圖鑑</button><button className={view==='lineups'?'':'secondary'} aria-pressed={view==='lineups'} onClick={()=>switchView('lineups')}>我的編隊</button><button className={view==='rooms'?'':'secondary'} aria-pressed={view==='rooms'} onClick={()=>switchView('rooms')}>決鬥房間</button></div>{view==='catalog'?<DuelCatalog {...props}/>:view==='lineups'?<Lineups key={props.user?.id||'guest'} {...props}/>:<DuelRooms key={props.user?.id||'guest'} {...props}/>}</>
+ return <><div className="duel-hub-nav" aria-label="決鬥中心"><button className={view==='catalog'?'':'secondary'} aria-pressed={view==='catalog'} onClick={()=>switchView('catalog')}>角色圖鑑</button><button className={view==='lineups'?'':'secondary'} aria-pressed={view==='lineups'} onClick={()=>switchView('lineups')}>我的編隊</button><button className={view==='rooms'?'':'secondary'} aria-pressed={view==='rooms'} onClick={()=>switchView('rooms')}>決鬥房間</button><button className={view==='stats'?'':'secondary'} aria-pressed={view==='stats'} onClick={()=>switchView('stats')}>數據中心</button></div>{view==='catalog'?<DuelCatalog {...props}/>:view==='lineups'?<Lineups key={props.user?.id||'guest'} {...props}/>:view==='stats'?<DuelStats key={props.user?.id||'guest'} {...props}/>:<DuelRooms key={props.user?.id||'guest'} {...props}/>}</>
 }

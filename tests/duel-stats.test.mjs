@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {percentage,percentText,winRate,statRows} from '../lib/duel-stats.mjs';
+test('分母為零顯示未有樣本，平局不加入勝率',()=>{assert.equal(percentText(0,0),'—');assert.equal(percentText(1,3),'33.3%');assert.equal(winRate({wins:1,losses:1,draws:10}),50);assert.equal(percentage(0,10),0)});
+test('最低樣本依排序指標篩選，勝率最高但樣本少可排除',()=>{const d={characters:[{name:'A',appeared:1,selected:1,wins:1,losses:0,bans:0},{name:'B',appeared:10,selected:10,wins:6,losses:4,bans:2},{name:'C',appeared:0,selected:0,wins:0,losses:0,bans:8}]};
+ assert.deepEqual(statRows(d,'characters','win','',5).map(x=>x.name),['B']);assert.deepEqual(statRows(d,'characters','bans','',1).map(x=>x.name),['C','B']);assert.deepEqual(statRows(d,'characters','appeared','b',1).map(x=>x.name),['B']);
+ assert.deepEqual(statRows(d,'characters','win','',0).map(x=>x.name),['A','B','C']);
+});
+test('骰子樣本與使用樣本分開，搜尋角色及版本',()=>{const d={skills:[{character_name:'甲',character_code:'X',skill_name:'技能1',attempts:100,successes:70,dice_attempts:0,dice_successes:0},{character_name:'乙',character_code:'Y',skill_name:'技能2',attempts:8,successes:7,dice_attempts:6,dice_successes:5}]};
+ assert.deepEqual(statRows(d,'skills','dice','',1).map(x=>x.skill_name),['技能2']);assert.equal(statRows(d,'skills','attempts','x',1)[0].skill_name,'技能1');assert.deepEqual(statRows(d,'skills','dice','',0).map(x=>x.skill_name),['技能2','技能1']);
+});
+test('三角組合搜尋任一角色可找到',()=>{const d={combos:[{names:['甲','乙','丙'],selections:3,wins:2,losses:1},{names:['丁','戊','己'],selections:5,wins:4,losses:1}]};assert.equal(statRows(d,'combos','selections','乙',1)[0].selections,3);assert.deepEqual(statRows(null,'skills','attempts'),[])});
