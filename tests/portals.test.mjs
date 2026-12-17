@@ -8,7 +8,7 @@ const tabs=(portal,a)=>portalGroups(portal,a).flatMap(g=>g.items.map(([id])=>id)
 test('玩家首頁只顯示四個整合功能，不顯示管理員和裁判',()=>{
  for(const a of [access(),access(role('owner'))]){
   assert.deepEqual(portalGroups('player',a).map(g=>g.id),['competition','duel','social','account']);
-  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','dojoGlory','profile','notifications']);
+  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','dojoGlory','profile','notifications','resultReview','playerCard']);
   assert.equal(portalTab('player','memberAdmin',a),'events');
  }
  assert.equal(portalAllowed('admin',access()),false);
@@ -26,7 +26,7 @@ test('平台管理員與道館工作台分離，只有 owner 可進入平台管�
 test('裁判僅有總覽及裁判，不能進入建立賽事或道館設定',()=>{
  const a=access(role('referee'));
  assert.equal(portalAllowed('dojo',a),true);
- assert.deepEqual(tabs('dojo',a),['dojoHome','referee','duelReview']);
+ assert.deepEqual(tabs('dojo',a),['dojoHome','referee','duelReview','scoreReview','cardLookup']);
  for(const t of ['staff','createEvent','eventOps','storeSettings','dojoGloryManage','dojoAnnouncements'])assert.equal(portalTab('dojo',t,a),'dojoHome');
 });
 test('混合職務依功能切換授權道館範圍',()=>{

@@ -1,28 +1,31 @@
 'use client';
 import {useState,useEffect,useCallback,useRef} from 'react';
+import {createLoadCoordinator,readRpc} from '../lib/workspace-load.mjs';
 import {PAGE_SIZE,SCOPE_LABELS,noticeLabel,noticeTime,badgeCount,noticeEventHref} from '../lib/notifications.mjs';
 import './notifications.css';
 const blank={unread:0,rows:[],total:0};
 export function useInbox(db,userId,active){
  const [snapshot,setSnapshot]=useState({}),[offset,setOffset]=useState(0),[unread,setUnread]=useState(false),[busy,setBusy]=useState(false);
- const seq=useRef(0);
- const refresh=useCallback(async()=>{
-  if(!db||!userId)return;
-  const n=++seq.current;
-  try{const {data,error}=await db.rpc('fh_inbox',{p_offset:active?offset:0,p_unread:active&&unread,p_limit:active?PAGE_SIZE:1});
-   if(n===seq.current)setSnapshot({userId,data:data||blank,error:error?.message||''});
-  }catch(e){if(n===seq.current)setSnapshot({userId,data:blank,error:e.message})}
- },[db,userId,active,offset,unread]);
+ const ref=useRef(null);if(!ref.current)ref.current=createLoadCoordinator();
+ const scope=[userId,active,offset,unread].join(':');
+ const refresh=useCallback(()=>{
+  if(!db||!userId)return Promise.resolve();
+  return ref.current.run(scope,async({signal,isCurrent})=>{
+   try{const {data,error}=await readRpc(db,'fh_inbox',{p_offset:active?offset:0,p_unread:active&&unread,p_limit:active?PAGE_SIZE:1},signal);
+    if(isCurrent())setSnapshot({userId,data:data||blank,error:error?.message||''});
+   }catch(e){if(isCurrent())setSnapshot({userId,data:blank,error:e.message})}
+  });
+ },[db,userId,active,offset,unread,scope]);
  useEffect(()=>{setOffset(0);setUnread(false)},[userId]);
  useEffect(()=>{
   if(!db||!userId)return;
   refresh();const timer=setInterval(refresh,30000);
   const channel=db.channel('fh-inbox-'+userId+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'fh_notifications',filter:'player_id=eq.'+userId},refresh).subscribe();
-  return()=>{seq.current++;clearInterval(timer);db.removeChannel(channel)};
+  return()=>{ref.current.cancel();clearInterval(timer);db.removeChannel(channel)};
  },[db,userId,refresh]);
  useEffect(()=>{
   if(!db||!userId)return;
-  let cancelled=false;const sync=async()=>{try{await db.rpc('fh_sync_my_notices')}catch{}if(!cancelled)refresh()};
+  let cancelled=false;const sync=async()=>{try{await readRpc(db,'fh_sync_my_notices',{})}catch{}if(!cancelled)refresh()};
   sync();const timer=active?setInterval(sync,60000):null;
   return()=>{cancelled=true;clearInterval(timer)};
  },[db,userId,active,refresh]);

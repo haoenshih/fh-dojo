@@ -1,12 +1,13 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {createLoadCoordinator,readRpc} from '../lib/workspace-load.mjs';
 export const supportsOfficialDuel=e=>e?.sport==='PLAKORO寶可骰'&&e.participant_mode==='individual'&&e.score_rule==='bo1'&&e.target_score===1;
-function usePolling(db,name,args,enabled,interval=5000){
- const [data,D]=useState(null),[error,E]=useState(''),[loading,L]=useState(true);
- const key=JSON.stringify(args);const serial=useRef(0);
- const load=useCallback(async()=>{if(!db||!enabled)return;const n=++serial.current;try{const r=await db.rpc(name,JSON.parse(key));if(r.error)throw r.error;if(n===serial.current){D(r.data);E('')}}catch(e){if(n===serial.current)E(e.message||String(e))}finally{if(n===serial.current)L(false)}},[db,name,key,enabled]);
- useEffect(()=>{D(null);E('');L(true);if(!enabled)return;load();const t=setInterval(load,interval);return()=>{serial.current++;clearInterval(t)}},[load,enabled,interval]);
- return {data,error,loading,load};
+function usePolling(db,name,args,enabled,interval=5000,identity=''){
+ const key=JSON.stringify(args),scope=name+':'+identity+':'+key,ref=useRef(null);if(!ref.current)ref.current=createLoadCoordinator();
+ const [snapshot,S]=useState({scope:null,data:null,error:'',loading:true});
+ const load=useCallback(()=>{if(!db||!enabled)return Promise.resolve();return ref.current.run(scope,async({signal,isCurrent})=>{try{const r=await readRpc(db,name,JSON.parse(key),signal);if(r.error)throw r.error;if(isCurrent())S({scope,data:r.data,error:'',loading:false})}catch(e){if(isCurrent())S(prev=>({scope,data:prev.scope===scope?prev.data:null,error:e.message||String(e),loading:false}))}})},[db,name,key,scope,enabled]);
+ useEffect(()=>{if(!enabled)return;load();const t=setInterval(load,interval);return()=>{ref.current.cancel();clearInterval(t)}},[load,enabled,interval]);
+ return {...(snapshot.scope===scope?snapshot:{data:null,error:'',loading:true}),load};
 }
 const retryable=r=>r&&(r.status==='closed'||r.expired||(r.phase==='draw'&&!r.paused));
 function stateText(r){return !r?'尚未建立':r.match_status==='done'?'正式賽果已確認':r.paused?'裁判暫停':r.expired?'房間逾期':r.status==='closed'?'已關閉':r.phase==='draw'?'平局，待重賽':r.phase==='finished'?'完賽，待裁判確認':r.status==='started'?'實體對戰中':r.status==='ready'?'等待實體猜拳':'備戰中'}
@@ -31,7 +32,7 @@ export function OfficialMatch({db,event,match,refresh}){
  </div>
 }
 export function OfficialAssignments({db,user,onOpen}){
- const {data,error,loading,load}=usePolling(db,'fh_my_event_duels',{},!!user?.id,5000);
+ const {data,error,loading,load}=usePolling(db,'fh_my_event_duels',{},!!user?.id,5000,user?.id);
  if(!user||!db)return null;
  if(!loading&&!error&&!data?.length)return null;
  return <section className="panel fh-official-assignments"><div className="section-title"><h2>我的正式賽程</h2><button className="secondary" onClick={load}>重新整理</button></div>{loading&&<p>正在讀取本人的場次…</p>}{error&&<p className="error">讀取正式賽程失敗：{error}</p>}
