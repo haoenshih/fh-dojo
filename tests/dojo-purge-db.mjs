@@ -1,0 +1,32 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+import {TestLab,BOT,OWNER} from '../lib/test-lab-engine.mjs';
+const db=new PGlite(),lab=new TestLab(db),root=()=>db.exec('reset role'),q=(s,p=[])=>lab.rows(s,p),count=async(s,p=[])=>Number((await q(s,p))[0].n);
+const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql','upgrade-v229.sql','upgrade-v230.sql','upgrade-v231.sql','upgrade-v232.sql','upgrade-v233.sql','upgrade-v234.sql','upgrade-v2341.sql'];
+const sql=f=>fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8');
+const archive=(id)=>lab.rpc('fh_set_dojo_active',[id,false,'測試道館','測試移除']);
+const purge=(id,suffix=id.slice(-8))=>lab.rpc('fh_purge_dojo',[id,'測試道館',suffix,'測試永久清除']);
+try{
+ await db.exec('create role service_role');await lab.init(files.map(sql).join('\n'));await db.exec(sql('upgrade-v2342.sql'));await db.exec(sql('upgrade-v2342.sql'));
+ let t=await lab.createTournament({count:4,stations:2,format:'single',target:4});t=await lab.auto(true);
+ const id=t.event.store_id,event=t.event.id,mid=t.matches[0].id;
+ const standalone=(await lab.createDuel(false)).id;await lab.autoDuel(true);await root();
+ const other=(await q("insert into public.stores(name,region) values('測試道館','測試') returning id"))[0].id;
+ const keep=(await q("insert into public.events(store_id,name,starts_at,format,capacity,stations) values($1,'保留',now(),'single',2,1) returning id",[other]))[0].id;
+ await q("insert into public.staff(user_id,store_id,role) values($1,$2,'manager')",[BOT(1),id]);
+ await q("insert into public.fh_dojo_memberships(store_id,player_id) values($1,$2)",[id,BOT(2)]);
+ await q("insert into public.fh_dojo_requests(store_id,player_id) values($1,$2)",[id,BOT(3)]);
+ await q("update public.duel_rooms set review_store_id=$1,review_requested_by=$2,review_accepted=true where id=$3",[id,BOT(1),standalone]);
+ await lab.as(OWNER);await assert.rejects(purge(id),/尚未移除/);await archive(id);
+ await lab.as(BOT(1));await assert.rejects(lab.rpc('fh_dojo_purge_preview',[id]));await assert.rejects(purge(id));await lab.as(null);await assert.rejects(purge(id));
+ await lab.as(OWNER);let preview=await lab.rpc('fh_dojo_purge_preview',[id]);assert.equal(preview.events,1);assert.equal(preview.matches,3);assert.equal(preview.review_rooms,1);assert.equal(preview.blocked,null);await assert.rejects(purge(id,other.slice(-8)),/識別碼/);
+ await root();const sid=(await q("insert into public.fh_seasons(name,sport,starts_at,ends_at,status) values('封存','戰鬥陀螺',now()-interval '1 day',now()+interval '1 day','ended') returning id"))[0].id;
+ await lab.as(OWNER);preview=await lab.rpc('fh_dojo_purge_preview',[id]);assert.match(preview.blocked,/已結算/);await assert.rejects(purge(id),/已結算/);
+ await root();assert.equal(await count('select count(*) n from public.events where id=$1',[event]),1);assert.equal(await count('select count(*) n from public.fh_dojo_purge_audit'),0);
+ await q("update public.fh_seasons set status='active' where id=$1",[sid]);await lab.as(OWNER);const r=await purge(id);assert.equal(r.events,1);assert.equal(r.matches,3);assert.ok(r.audit_id);await assert.rejects(purge(id));await root();
+ for(const [table,col] of [['stores','id'],['staff','store_id'],['fh_dojo_memberships','store_id'],['fh_dojo_requests','store_id'],['events','store_id']])assert.equal(await count('select count(*) n from public.'+table+' where '+col+'=$1',[id]),0);
+ assert.equal(await count('select count(*) n from public.entries where event_id=$1',[event]),0);assert.equal(await count('select count(*) n from public.matches where id=$1',[mid]),0);
+ assert.equal(await count('select count(*) n from public.stores where id=$1',[other]),1);assert.equal(await count('select count(*) n from public.events where id=$1',[keep]),1);assert.equal(await count('select count(*) n from public.profiles where id=$1',[BOT(1)]),1);
+ assert.equal(await count('select count(*) n from public.duel_rooms where id=$1 and review_store_id is null',[standalone]),1);assert.ok(await count('select count(*) n from public.duel_battle_actions where room_id=$1',[standalone])>0);
+ assert.equal(await count('select count(*) n from public.fh_dojo_purge_audit where store_id=$1',[id]),1);await lab.as(BOT(1));assert.equal(await count('select count(*) n from public.fh_dojo_purge_audit'),0);
+ console.log('V2.34.2：重複 migration、同名道館隔離、權限、識別碼、結算保護、永久清除、其他玩家與獨立決鬥保留、稽核測試通過');
+}finally{await db.close()}

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {activeDojoOptions,archivedDojoOptions,visibleStoreSelection,dojoSuffix,canPurgeDojo} from '../lib/dojo-purge.mjs';
+const a={id:'aaa00000001',name:'同名道館',active:true},b={id:'bbb00000002',name:'同名道館',active:false},c={id:'ccc00000003',name:'同名道館',active:false};
+test('歷史道館從選單隔離、同名 UUID 不混淆',()=>{assert.deepEqual(activeDojoOptions([a,b,c]),[a]);assert.deepEqual(archivedDojoOptions([a,b,c]),[b,c]);assert.equal(visibleStoreSelection(b.id,[a,b,c]),'all');assert.equal(visibleStoreSelection(a.id,[a,b,c]),a.id)});
+test('永久清除需正確店名與識別碼、預覽、原因及確認',()=>{const p={store_id:b.id,blocked:null};assert.equal(canPurgeDojo(b,p,b.name,dojoSuffix(b.id),'原因',true),true);assert.equal(canPurgeDojo(b,p,b.name,dojoSuffix(c.id),'原因',true),false);assert.equal(canPurgeDojo(c,p,c.name,dojoSuffix(c.id),'原因',true),false);assert.equal(canPurgeDojo(b,{...p,blocked:'已結算'},b.name,dojoSuffix(b.id),'原因',true),false);assert.equal(canPurgeDojo(b,p,b.name,dojoSuffix(b.id),'原因',false),false)});
