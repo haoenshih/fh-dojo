@@ -6,6 +6,7 @@ import {BanStage,BanSummary,RoomDraft} from './duel-ban.jsx';
 import {BUCKET} from '../lib/duel-catalog.mjs';
 import BattlePanel from './duel-battle.jsx';
 import {ReviewConsent} from './duel-review.jsx';
+import SpectatorConsent from './duel-spectator-consent.jsx';
 function QR({url}){
  const result=useMemo(()=>{try{return qrMatrix(url)}catch{return null}},[url]);
  if(!result)return <p>無法產生 QR Code，請使用房間代碼或邀請連結。</p>;
@@ -56,6 +57,7 @@ export default function DuelRooms({db,user,login,inviteCode='',clearInvite=()=>{
  {phase==='lineups'&&!ownReady&&<RoomDraft key={room.id} db={db} room={room} catalog={catalog} disabled={busy||!fresh} loading={loading} onReload={loadLists} onLock={d=>action(async()=>{await rpc('duel_lock_draft',{p_room:roomId,p_slots:d.slots,p_starter:d.starter});await refresh(roomId)})}/>}
  {phase==='lineups'&&ownReady&&<div className="notice">你的編隊已鎖定。等待對手確認後，雙方陣容才會公開。</div>}
  {phase==='ready'&&<div className="panel room-first"><h2>請雙方實體猜拳</h2><p>由猜拳勝方點擊「我方先攻」。伺服器只接受第一個有效選擇。</p><button disabled={busy||!fresh} onClick={()=>{if(confirm('已確認你是猜拳勝方？'))action(async()=>{await rpc('duel_claim_first',{p_room:roomId});await refresh(roomId)})}}>我方先攻</button></div>}
+ {room.battle&&room.status==='started'&&<SpectatorConsent key={room.id} db={db} room={room} side={side} fresh={fresh}/>}
  {room.battle&&<ReviewConsent db={db} room={room} user={user} fresh={fresh} busy={busy} onConsent={(store,op)=>action(async()=>{await rpc('duel_review_consent',{p_room:roomId,p_store:store,p_action:op});await refresh(roomId)})}/>}
  {room.battle&&<BattlePanel db={db} room={room} user={user} fresh={fresh} busy={busy} onAction={args=>action(async()=>{try{await rpc('duel_battle_effect_act',args)}finally{await refresh(roomId)}})}/>}
  {phase==='started'&&!room.battle&&<div className="notice">戰鬥尚未初始化，請重新確認 V2.9 資料庫升級成功。</div>}
