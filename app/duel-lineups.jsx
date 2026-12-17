@@ -3,6 +3,7 @@ import {useState,useCallback,useEffect,useRef} from 'react';
 import DuelCatalog from './duel-catalog.jsx';
 import DuelRooms from './duel-rooms.jsx';
 import DuelStats from './duel-stats.jsx';
+import DuelRatings from './duel-ratings.jsx';
 import {BUCKET,EFFECTS,TARGETS} from '../lib/duel-catalog.mjs';
 import {blankLineup,characterOptions,changeCharacter,toggleSkill,lineupIssues,confirmRevision,lineupPayload} from '../lib/duel-lineups.mjs';
 const replace=(arr,i,v)=>arr.map((x,j)=>i===j?v:x);
@@ -56,5 +57,5 @@ function Lineups({db,user,login}){
 export default function DuelHub(props){
  const [view,setView]=useState(props.inviteCode?'rooms':'catalog');
  function switchView(v){if(v===view)return;if(view==='lineups'&&!confirm('離開編隊？尚未儲存的修改不會保留。'))return;setView(v)}
- return <><div className="duel-hub-nav" aria-label="決鬥中心"><button className={view==='catalog'?'':'secondary'} aria-pressed={view==='catalog'} onClick={()=>switchView('catalog')}>角色圖鑑</button><button className={view==='lineups'?'':'secondary'} aria-pressed={view==='lineups'} onClick={()=>switchView('lineups')}>我的編隊</button><button className={view==='rooms'?'':'secondary'} aria-pressed={view==='rooms'} onClick={()=>switchView('rooms')}>決鬥房間</button><button className={view==='stats'?'':'secondary'} aria-pressed={view==='stats'} onClick={()=>switchView('stats')}>數據中心</button></div>{view==='catalog'?<DuelCatalog {...props}/>:view==='lineups'?<Lineups key={props.user?.id||'guest'} {...props}/>:view==='stats'?<DuelStats key={props.user?.id||'guest'} {...props}/>:<DuelRooms key={props.user?.id||'guest'} {...props}/>}</>
+ return <><div className="duel-hub-nav" aria-label="決鬥中心"><button className={view==='catalog'?'':'secondary'} aria-pressed={view==='catalog'} onClick={()=>switchView('catalog')}>角色圖鑑</button><button className={view==='lineups'?'':'secondary'} aria-pressed={view==='lineups'} onClick={()=>switchView('lineups')}>我的編隊</button><button className={view==='rooms'?'':'secondary'} aria-pressed={view==='rooms'} onClick={()=>switchView('rooms')}>決鬥房間</button><button className={view==='stats'?'':'secondary'} aria-pressed={view==='stats'} onClick={()=>switchView('stats')}>數據中心</button><button className={view==='ratings'?'':'secondary'} aria-pressed={view==='ratings'} onClick={()=>switchView('ratings')}>決鬥段位</button></div>{view==='catalog'?<DuelCatalog {...props}/>:view==='lineups'?<Lineups key={props.user?.id||'guest'} {...props}/>:view==='stats'?<DuelStats key={props.user?.id||'guest'} {...props}/>:view==='ratings'?<DuelRatings key={props.user?.id||'guest'} {...props}/>:<DuelRooms key={props.user?.id||'guest'} {...props}/>}</>
 }
