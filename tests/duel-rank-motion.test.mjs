@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {TIERS} from '../lib/duel-ratings.mjs';
+import {rankSnapshot,rankChange,rankPreview,acknowledgeRank,rankMemoryKey} from '../lib/duel-rank-motion.mjs';
+const snap=(points,games=0,streak=0,season='season1')=>rankSnapshot({points,games,current_streak:streak},season);
+const memory=()=>{let m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m}};
+test('首次開啟、相同結果、不同賽季不誤播',()=>{assert.equal(rankChange(null,snap(1000)),null);assert.equal(rankChange(snap(1000),snap(1000)),null);assert.equal(rankChange(snap(1090),snap(1110,1,1,'season2')),null)});
+test('跨段位晉升和降級、同階積分增減',()=>{assert.equal(rankChange(snap(1090,4),snap(1110,5,1)).kind,'promotion');assert.equal(rankChange(snap(1110,5),snap(1090,6)).kind,'demotion');assert.equal(rankChange(snap(1000),snap(1020,1,1)).delta,20);assert.equal(rankChange(snap(1020,1),snap(1000,2)).kind,'loss')});
+test('裁判修正與場次遞補不冒充新勝利',()=>{assert.equal(rankChange(snap(1090,5),snap(1110,5,2)).kind,'adjustment');assert.equal(rankChange(snap(1110,5),snap(1090,4)).kind,'adjustment')});
+test('連勝達 3 以上以及平局通知',()=>{assert.equal(rankChange(snap(1020,2,2),snap(1040,3,3)).streak,3);assert.equal(rankChange(snap(1000),snap(1000,1)).kind,'settled')});
+test('帳號隔離、同一結果不重播、預覽不影響快照',()=>{const s=memory();assert.equal(acknowledgeRank(s,'test-A',snap(1080)),null);assert.equal(acknowledgeRank(s,'test-B',snap(1000)),null);const c=acknowledgeRank(s,'test-A',snap(1100,1,1));assert.equal(c.kind,'promotion');assert.equal(acknowledgeRank(s,'test-A',snap(1100,1,1)),null);assert.equal(JSON.parse(s.m.get(rankMemoryKey('test-B'))).points,1000);for(const t of TIERS)assert.equal(rankPreview(t.id).demo,true);assert.equal(JSON.parse(s.m.get(rankMemoryKey('test-A'))).points,1100)});
+test('儲存被禁止或損毀時可安全運行',()=>{const denied={getItem(){throw Error('denied')},setItem(){throw Error('denied')}};assert.equal(acknowledgeRank(denied,'private-test',snap(1000)),null);assert.equal(acknowledgeRank(denied,'private-test',snap(1020,1)).delta,20);assert.equal(acknowledgeRank(denied,'private-test',snap(1020,1)),null);const corrupt={getItem:()=>'{',setItem:()=>{}};assert.equal(acknowledgeRank(corrupt,'corrupt-test',snap(1000)),null);assert.equal(rankSnapshot({points:NaN,games:0,current_streak:0},'s'),null)});
