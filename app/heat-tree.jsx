@@ -2,6 +2,7 @@
 import {useMemo,useState,useEffect,useRef} from 'react';
 import {heatTree,heatLinkPath,TREE} from '../lib/heat-tree.mjs';
 import './heat-tree.css';
+import BracketExport from './bracket-export.jsx';
 export default function HeatTree({event,heats,entries,name,projection=false}){
  const graph=useMemo(()=>heatTree(heats,entries,event),[heats,entries,event]);
  const viewport=useRef(null),[viewWidth,setWidth]=useState(0),[zoom,setZoom]=useState('auto'),[focus,setFocus]=useState(null);

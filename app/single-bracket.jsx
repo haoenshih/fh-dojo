@@ -8,7 +8,7 @@ export default function SingleBracket({graph,name,projection=false}){
  const scale=zoom==='auto'?Math.max(.72,Math.min(1,(width||graph.width)/graph.width)):zoom;
  const n=id=>name(id)||'選手';
  return <section className={'sb-tree '+(projection?'sb-projection':'')} aria-label="單淘汰晉級籤表">
-  <div className="sb-tools"><div><strong>單淘汰　{graph.count} 人{graph.preview?'籤表預覽':'晉級籤表'}</strong><p>{graph.preview?(Number.isInteger(graph.registered)?`目前報名 ${graph.registered}/${graph.count} 人，`:'')+'開賽抽籤後填入選手。':'選手及比分依實際抽籤與裁判紀錄更新。'}</p></div><div className="sb-zoom">{[['auto','適合寬度'],[1,'100%'],[1.25,'125%']].map(([v,l])=><button key={v} type="button" className="secondary" aria-pressed={zoom===v} onClick={()=>setZoom(v)}>{l}</button>)}</div></div>
+  <div className="sb-tools"><div><strong>單淘汰　{graph.count} 人{graph.preview?'籤表預覽':'晉級籤表'}</strong><p>{graph.published?'已公開抽籤結果，等待正式開賽。':graph.preview?(Number.isInteger(graph.registered)?`目前報名 ${graph.registered}/${graph.count} 人，`:'')+'開賽抽籤後填入選手。':'選手及比分依實際抽籤與裁判紀錄更新。'}</p></div><div className="sb-zoom">{[['auto','適合寬度'],[1,'100%'],[1.25,'125%']].map(([v,l])=><button key={v} type="button" className="secondary" aria-pressed={zoom===v} onClick={()=>setZoom(v)}>{l}</button>)}</div></div>
   {!graph.fixed&&graph.preview&&<p className="sb-warning">容量示意：含輪空或復活時，正式籤表依實際配對更新，灰色線並非固定晉級路線。</p>}
   <div className="sb-legend"><span><i/>預定路線</span><span><i className="confirmed"/>已確認晉級</span><span>橫向捲動查看決賽</span>{graph.champion&&<b>冠軍：{n(graph.champion)}</b>}</div>
   <div className="sb-scroll" ref={ref} tabIndex={0} aria-label="可左右及上下捲動的單淘汰籤表"><div className="sb-size" style={{width:graph.width*scale,height:graph.height*scale}}><div className="sb-canvas" style={{width:graph.width,height:graph.height,transform:`scale(${scale})`}}>

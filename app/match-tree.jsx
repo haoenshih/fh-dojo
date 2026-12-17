@@ -2,12 +2,13 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {MATCH_TREE as G,matchTree,matchPath} from '../lib/match-tree.mjs';
 import './match-tree.css';
+import BracketExport from './bracket-export.jsx';
 import SingleBracket from './single-bracket.jsx';
 import {singleBracket} from '../lib/single-bracket.mjs';
 const LABEL={win:'勝',loss:'敗',bye:'輪空',pending:'待定',champion:'冠軍'};
 export default function MatchTree(props){
- const graph=singleBracket(props.event,props.matches,props.registered);
- return graph?<SingleBracket graph={graph} name={props.name} projection={props.projection}/>:<ConnectedMatchTree {...props}/>;
+ const graph=singleBracket(props.event,props.matches,props.registered,props.draw);
+ return <>{graph?<SingleBracket graph={graph} name={props.name} projection={props.projection}/>:<ConnectedMatchTree {...props}/>}<BracketExport {...props}/></>;
 }
 function ConnectedMatchTree({event,matches,name,projection=false}){
  const graph=useMemo(()=>matchTree(matches,event),[matches,event]);
