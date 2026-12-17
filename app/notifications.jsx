@@ -1,6 +1,6 @@
 'use client';
 import {useState,useEffect,useCallback,useRef} from 'react';
-import {createLoadCoordinator,readRpc} from '../lib/workspace-load.mjs';
+import {createLoadCoordinator,readRpc,startRefreshLoop} from '../lib/workspace-load.mjs';
 import {PAGE_SIZE,SCOPE_LABELS,noticeLabel,noticeTime,badgeCount,noticeEventHref} from '../lib/notifications.mjs';
 import './notifications.css';
 const blank={unread:0,rows:[],total:0};
@@ -12,22 +12,22 @@ export function useInbox(db,userId,active){
   if(!db||!userId)return Promise.resolve();
   return ref.current.run(scope,async({signal,isCurrent})=>{
    try{const {data,error}=await readRpc(db,'fh_inbox',{p_offset:active?offset:0,p_unread:active&&unread,p_limit:active?PAGE_SIZE:1},signal);
-    if(isCurrent())setSnapshot({userId,data:data||blank,error:error?.message||''});
-   }catch(e){if(isCurrent())setSnapshot({userId,data:blank,error:e.message})}
+    if(isCurrent())setSnapshot({userId,data:data||blank,error:error?.message||''});return !error;
+   }catch(e){if(isCurrent())setSnapshot({userId,data:blank,error:e.message});return false}
   });
  },[db,userId,active,offset,unread,scope]);
  useEffect(()=>{setOffset(0);setUnread(false)},[userId]);
  useEffect(()=>{
   if(!db||!userId)return;
-  refresh();const timer=setInterval(refresh,30000);
-  const channel=db.channel('fh-inbox-'+userId+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'fh_notifications',filter:'player_id=eq.'+userId},refresh).subscribe();
-  return()=>{ref.current.cancel();clearInterval(timer);db.removeChannel(channel)};
+  const loop=startRefreshLoop(refresh,{interval:60000});
+  const channel=db.channel('fh-inbox-'+userId+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'fh_notifications',filter:'player_id=eq.'+userId},()=>loop.request()).subscribe();
+  return()=>{loop.stop();ref.current.cancel();db.removeChannel(channel)};
  },[db,userId,refresh]);
  useEffect(()=>{
   if(!db||!userId)return;
-  let cancelled=false;const sync=async()=>{try{await readRpc(db,'fh_sync_my_notices',{})}catch{}if(!cancelled)refresh()};
-  sync();const timer=active?setInterval(sync,60000):null;
-  return()=>{cancelled=true;clearInterval(timer)};
+  let cancelled=false;const controller=new AbortController();const sync=async()=>{if(cancelled)return false;let ok=false;try{const r=await readRpc(db,'fh_sync_my_notices',{},controller.signal);ok=!r.error}catch{}if(!cancelled)await refresh();return ok};
+  if(!active){if(typeof document==='undefined'||!document.hidden)sync();return()=>{cancelled=true;controller.abort()}}
+  const loop=startRefreshLoop(sync,{interval:60000});return()=>{cancelled=true;loop.stop();controller.abort()};
  },[db,userId,active,refresh]);
  const mark=async(n=null)=>{
   if(!db||!userId||busy)return;setBusy(true);

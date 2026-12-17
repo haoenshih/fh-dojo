@@ -3,7 +3,7 @@ import {ConfirmationMode,ReviewProposal,ReviewDesk} from './referee-confirmation
 import {PlayerIdentity,PlayerIdentityLookup} from './player-card.jsx';
 import {useInbox,InboxButton,Inbox,AnnouncementAdmin} from './notifications.jsx';
 import {useState,useEffect,useCallback,useRef} from 'react';
-import {createLoadCoordinator,withDeadline,loadTable,TABLES,errorMessage,makeTimedFetch} from '../lib/workspace-load.mjs';
+import {createLoadCoordinator,withDeadline,loadTable,loadWorkspaceTables,startRefreshLoop,TABLES,errorMessage,makeTimedFetch} from '../lib/workspace-load.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {FORMATS,STATES,nextRound,standings} from '../lib/tournament.mjs';
 import {screenHref,screenModel} from '../lib/projection.mjs';
@@ -48,6 +48,7 @@ const emptyData={stores:[],events:[],profiles:[],entries:[],matches:[],staff:[],
 export default function Workspace({portal='player'}){
  const [loadedData,setData]=useState(db?emptyData:demo),[loadedIdentity,setLoadedIdentity]=useState(null),[authReady,setAuthReady]=useState(!db),[authError,setAuthError]=useState(''),[staffState,setStaffState]=useState({identity:null,rows:[],error:''}),[loadError,setLoadError]=useState({identity:null,message:''});
  const loadRef=useRef(null);if(!loadRef.current)loadRef.current=createLoadCoordinator();
+ const pollRef=useRef(30000);
  const [user,setUser]=useState(null),[requestedTab,setTab]=useState(DEFAULT_TAB[portal]),[store,setStore]=useState('all'),[eventId,setEventId]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[search,setSearch]=useState(''),[scores,setScores]=useState({}),[project,setProject]=useState(false),[loading,setLoading]=useState(!!db),[sport,setSport]=useState('all'),[rankMode,setRankMode]=useState('individual'),[createMode,setCreateMode]=useState('individual'),[createRule,setCreateRule]=useState('points'),[createSport,setCreateSport]=useState(SPORTS[0]),[teamChoices,setTeamChoices]=useState({}),[heatScores,setHeatScores]=useState({}),[statusFilter,setStatusFilter]=useState('all'),[modeFilter,setModeFilter]=useState('all'),[staffStore,setStaffStore]=useState(''),[station,setStation]=useState('all'),[staffSearch,setStaffSearch]=useState(''),[audit,setAudit]=useState({store:'',user:'',rows:[],error:''});
  const [expandedEvent,setExpandedEvent]=useState(''),[friendTarget,setFriendTarget]=useState('');
  const [inviteCode,setInviteCode]=useState('');
@@ -61,16 +62,20 @@ export default function Workspace({portal='player'}){
    const own=identity==='guest'?{data:[],error:null}:await loadTable(db,'staff',{signal,timeout:12000,ownUser:identity});
    if(!isCurrent())return;
    setStaffState({identity,rows:own.data||[],error:own.error?.message||''});
-   const results=await Promise.all(TABLES.map(k=>loadTable(db,k,{signal})));
+   if(portal!=='player'&&(identity==='guest'||own.error||!portalAllowed(portal,staffAccess(own.data,identity)))){
+    setData(emptyData);setLoadedIdentity(identity);setLoadError({identity,message:own.error?.message||''});setLoading(false);return !own.error;
+   }
+   const results=await loadWorkspaceTables(db,{identity,portal,signal,own});
    if(!isCurrent())return;
-   setData(Object.fromEntries(TABLES.map((k,i)=>[k,results[i].data||[]])));
+   setData(Object.fromEntries(TABLES.map(k=>[k,results[k].data||[]])));
    setLoadedIdentity(identity);
-   const issues=results.flatMap((r,i)=>r.error?[TABLES[i]+'：'+r.error.message]:[]);
+   const issues=TABLES.flatMap(k=>results[k].error&&!(k==='staff'&&portal==='player')?[k+'：'+results[k].error.message]:[]);
    const message=[...(own.error?['權限確認：'+own.error.message]:[]),...issues].join('；');
    setLoadError({identity,message});
    setLoading(false);
+   return !message;
   });
- },[identity,authReady]);
+ },[identity,authReady,portal]);
  useEffect(()=>{
   if(!db)return;let alive=true,observed=false;
   const accept=session=>{if(!alive)return;setUser(session?.user||null);setAuthError('');setAuthReady(true)};
@@ -84,16 +89,17 @@ export default function Workspace({portal='player'}){
   return()=>{alive=false;subscription.unsubscribe()};
  },[]);
  useEffect(()=>{
-  if(!authReady||!db)return;setLoading(true);refresh();
-  const timer=setInterval(()=>refresh(),8000);
-  const channel=db.channel('fh-live').on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'entries'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'heats'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'heat_entries'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'event_teams'},()=>refresh()).subscribe();
-  return()=>{loadRef.current.cancel();clearInterval(timer);db.removeChannel(channel)};
+  if(!authReady||!db)return;setLoading(true);
+  const loop=startRefreshLoop(refresh,{interval:()=>pollRef.current});
+  const channel=db.channel('fh-live').on('postgres_changes',{event:'*',schema:'public',table:'matches'},()=>loop.request()).on('postgres_changes',{event:'*',schema:'public',table:'entries'},()=>loop.request()).on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>loop.request()).on('postgres_changes',{event:'*',schema:'public',table:'heats'},()=>loop.request()).on('postgres_changes',{event:'*',schema:'public',table:'heat_entries'},()=>loop.request()).on('postgres_changes',{event:'*',schema:'public',table:'event_teams'},()=>loop.request()).subscribe();
+  return()=>{loop.stop();loadRef.current.cancel();db.removeChannel(channel)};
  },[refresh,authReady]);
  const rawProfile=data.profiles.find(p=>p.id===user?.id),profile=rawProfile?{...rawProfile,premium_until:data.memberships?.find(m=>m.player_id===user?.id)?.premium_until}:null;
  const memberLevel=membershipStatus(profile?.premium_until);
  const staffKnown=staffState.identity===identity,staffError=staffKnown?staffState.error:'',dataError=loadError.identity===identity?loadError.message:'';
  const access=staffAccess(staffKnown&&!staffError?staffState.rows:[],user?.id),{owner,manage,score,canAdmin,canReferee}=access;
  const tab=portalTab(portal,requestedTab,access),groups=portalGroups(portal,access),group=portalGroup(portal,tab,access);
+ pollRef.current=tab==='live'||tab==='referee'?15000:30000;
  const inbox=useInbox(portal==='player'?db:null,user?.id,tab==='notifications');
  const friendTitles=usePublicTitles(db,tab==='friends'&&user&&!friendTarget?[...data.friends.map(f=>f.sender===user.id?f.receiver:f.sender),...(search?data.profiles.filter(p=>p.id!==user.id&&p.display_name.includes(search)).map(p=>p.id):[])]:[]);
  const verified=authReady&&(!db||!user||staffKnown),permitted=portalAllowed(portal,access);
@@ -109,7 +115,7 @@ export default function Workspace({portal='player'}){
  const scopedSummary=categorySummary(events);
  const activeMeta=sport==='all'?null:categoryInfo(sport);
  const rankSports=sport==='all'?HOME_SPORTS:[sport];
- const duelBoard=useDuelBoard(portal==='player'?db:null,100);
+ const duelBoard=useDuelBoard(portal==='player'&&tab==='rank'&&sport!=='戰鬥陀螺'?db:null,100);
  const entries=data.entries.filter(x=>x.event_id===event?.id),matches=data.matches.filter(x=>x.event_id===event?.id).sort((a,b)=>a.round-b.round||a.position-b.position),players=entries.filter(x=>x.seed>0);
  const name=id=>data.profiles.find(p=>p.id===id)?.display_name||'選手';const eventName=(id,e=event)=>modeOf(e)==='team'?(data.event_teams||[]).find(t=>t.event_id===e?.id&&t.captain_id===id)?.team_name||name(id):name(id);const rosterFor=(id,e=event)=>(data.event_team_members||[]).filter(t=>t.event_id===e?.id&&t.captain_id===id);const storeName=id=>data.stores.find(s=>s.id===id)?.name||'店家';
  const publicDraw=usePublishedDraw(db,event?.id,tab==='live'&&event?.status==='open'&&event?.format==='single');
@@ -160,7 +166,7 @@ export default function Workspace({portal='player'}){
  function groupNav(mobile=false){return <nav aria-label={mobile?'手機主要導覽':'主要導覽'}>{groups.map(g=><button key={g.id} className={group?.id===g.id?'selected':''} aria-current={group?.id===g.id?'page':undefined} onClick={()=>g.id==='competition'?selectSport('all','events'):changeTab(g.items[0][0])}><span aria-hidden="true">{g.icon}</span>{g.label}</button>)}</nav>}
  if(portal!=='player'&&(!verified||!permitted))return <main className="workspace-gate" style={{'--accent':PORTALS[portal].accent}}><section className="panel"><div className="brand"><span className="logo">FH</span><div>{PORTALS[portal].label}</div></div><h1>{authError?'登入確認失敗':staffError?'權限確認失敗':!verified?'確認登入及權限中…':!db?'尚未連線 Supabase':!user?'請先登入':'沒有此工作台的權限'}</h1><p>{authError||staffError||(!verified?'正在獨立確認登入及管理權限。':!db?'正式管理功能需要資料庫。':!user?'請使用 Google 帳號登入並由平台管理員指派權限。':'請聯絡平台管理員確認你的身分。')}</p>{verified&&db&&!user&&!authError&&<button onClick={login}>Google 登入</button>}{authReady&&user&&<button className="secondary" onClick={()=>refresh()}>重新確認權限</button>}{db&&<button className="secondary" onClick={()=>window.location.reload()}>重新載入頁面</button>}<a href="/player">返回玩家大廳</a>{err&&<p role="alert">{err}</p>}</section></main>;
 
- return <div className={'shell workspace-shell portal-'+portal+' '+(project?'project':'')} style={{'--accent':PORTALS[portal].accent}}><aside><div className="brand"><span className="logo">FH</span><div>{PORTALS[portal].label}<small>DOJO LEAGUE</small></div></div>{groupNav()}<div className="workspace-side-bottom">{workspaceLinks()}<div className="aside-foot"><i className="signal"/>{db?'雲端連線':'示範模式'}</div></div></aside><main><header className="workspace-header"><div><span className="eyebrow">{PORTALS[portal].label}</span><h1>{title}</h1></div><div className="head-actions">{portal==='player'&&group?.id==='competition'&&<select aria-label="選擇店家" value={store} onChange={e=>{setStore(e.target.value);setEventId('')}}><option value="all">全部道館</option>{data.stores.map(s=><option key={s.id} value={s.id}>{s.region} · {s.name}{s.active===false?'（歷史）':''}</option>)}</select>}{portal==='player'&&user&&<InboxButton inbox={inbox} open={()=>changeTab('notifications')}/>}{user?<button className="secondary" onClick={()=>run(()=>db.auth.signOut())}>登出</button>:<button onClick={login}>Google 登入</button>}</div></header><div className="workspace-mobile-switch">{workspaceLinks()}</div>
+ return <div className={'shell workspace-shell portal-'+portal+' '+(project?'project':'')} style={{'--accent':PORTALS[portal].accent}}><aside><div className="brand"><span className="logo">FH</span><div>{PORTALS[portal].label}<small>DOJO LEAGUE</small></div></div>{groupNav()}<div className="workspace-side-bottom">{workspaceLinks()}<div className="aside-foot"><i className="signal" style={{background:db&&(authError||dataError)?'#ff7777':db&&loading?'#ffd077':undefined}}/>{!db?'示範模式':authError||dataError?'資料讀取異常':loading||loadedIdentity!==identity?'連線確認中':'雲端連線'}</div></div></aside><main><header className="workspace-header"><div><span className="eyebrow">{PORTALS[portal].label}</span><h1>{title}</h1></div><div className="head-actions">{portal==='player'&&group?.id==='competition'&&<select aria-label="選擇店家" value={store} onChange={e=>{setStore(e.target.value);setEventId('')}}><option value="all">全部道館</option>{data.stores.map(s=><option key={s.id} value={s.id}>{s.region} · {s.name}{s.active===false?'（歷史）':''}</option>)}</select>}{portal==='player'&&user&&<InboxButton inbox={inbox} open={()=>changeTab('notifications')}/>}{user?<button className="secondary" onClick={()=>run(()=>db.auth.signOut())}>登出</button>:<button onClick={login}>Google 登入</button>}</div></header><div className="workspace-mobile-switch">{workspaceLinks()}</div>
  {group?.items.length>1&&<div className="workspace-subnav" aria-label={group.label+'功能'}>{group.items.map(([id,label])=><button key={id} className={tab===id?'active':'secondary'} aria-pressed={tab===id} onClick={()=>id==='events'?selectSport('all','events'):changeTab(id)}>{label}</button>)}</div>}
   {dataError&&<div className="error" role="alert">資料讀取失敗：{dataError}<button onClick={()=>refresh()}>重新讀取</button></div>}{!db&&<div className="notice">目前顯示範例資料。設定 .env.local 並執行資料庫 SQL 後，才能連接真實比賽。</div>}{err&&<div role="alert" className="error">{err}<button onClick={()=>setErr('')}>×</button></div>}{authError&&<div className="error" role="alert">登入確認失敗：{authError}<button onClick={()=>window.location.reload()}>重新載入</button></div>}{!authError&&(loading||db&&loadedIdentity!==identity)&&<div className="notice">讀取賽事中…</div>}
  {tab==='playerCard'&&<PlayerIdentity key={user?.id||'anon'} db={db} user={user} login={login}/>}

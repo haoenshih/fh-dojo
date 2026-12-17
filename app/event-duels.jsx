@@ -1,12 +1,12 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {createLoadCoordinator,readRpc} from '../lib/workspace-load.mjs';
+import {createLoadCoordinator,readRpc,startRefreshLoop} from '../lib/workspace-load.mjs';
 export const supportsOfficialDuel=e=>e?.sport==='PLAKORO寶可骰'&&e.participant_mode==='individual'&&e.score_rule==='bo1'&&e.target_score===1;
 function usePolling(db,name,args,enabled,interval=5000,identity=''){
  const key=JSON.stringify(args),scope=name+':'+identity+':'+key,ref=useRef(null);if(!ref.current)ref.current=createLoadCoordinator();
  const [snapshot,S]=useState({scope:null,data:null,error:'',loading:true});
- const load=useCallback(()=>{if(!db||!enabled)return Promise.resolve();return ref.current.run(scope,async({signal,isCurrent})=>{try{const r=await readRpc(db,name,JSON.parse(key),signal);if(r.error)throw r.error;if(isCurrent())S({scope,data:r.data,error:'',loading:false})}catch(e){if(isCurrent())S(prev=>({scope,data:prev.scope===scope?prev.data:null,error:e.message||String(e),loading:false}))}})},[db,name,key,scope,enabled]);
- useEffect(()=>{if(!enabled)return;load();const t=setInterval(load,interval);return()=>{ref.current.cancel();clearInterval(t)}},[load,enabled,interval]);
+ const load=useCallback(()=>{if(!db||!enabled)return Promise.resolve();return ref.current.run(scope,async({signal,isCurrent})=>{try{const r=await readRpc(db,name,JSON.parse(key),signal);if(r.error)throw r.error;if(isCurrent())S({scope,data:r.data,error:'',loading:false})}catch(e){if(isCurrent())S(prev=>({scope,data:prev.scope===scope?prev.data:null,error:e.message||String(e),loading:false}));return false}})},[db,name,key,scope,enabled]);
+ useEffect(()=>{if(!enabled)return;const loop=startRefreshLoop(load,{interval});return()=>{loop.stop();ref.current.cancel()}},[load,enabled,interval]);
  return {...(snapshot.scope===scope?snapshot:{data:null,error:'',loading:true}),load};
 }
 const retryable=r=>r&&(r.status==='closed'||r.expired||(r.phase==='draw'&&!r.paused));
