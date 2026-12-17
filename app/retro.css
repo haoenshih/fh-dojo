@@ -1,0 +1,136 @@
+/* FH original handheld-era theme. Shared across all portals and projections. */
+@font-face {
+ font-family: "FH Pixel TC"; src: url("./fonts/fh-pixel-tc.woff2") format("woff2");
+ font-weight: 100 900; font-display: swap;
+}
+:root{--bg:#171f2c;--panel:#27374a;--border:#71829b;--text:#f4f0d9;--muted:#c1cbd2;--accent:#b9e77e;--blue:#8ac9e7;--pixel-shadow:#0b1420}
+body{font-family:"FH Pixel TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:16px;letter-spacing:.015em;background:repeating-linear-gradient(0deg,#111c2900 0 3px,#0c15221c 3px 4px),var(--bg)}
+button,input,textarea,select{font-family:inherit;letter-spacing:inherit}
+h1,h2,h3,h4,button,strong,b{font-weight:700}
+h1,h2,h3{letter-spacing:.025em}
+button,input,select,textarea,.panel,.event-card,.match,.metric,.hero,.notice,.error,.empty,.tablewrap,.staff-scope,.workspace-subnav,.progress,.pill,.role-tag,details{border-radius:0}
+button{box-shadow:2px 2px 0 var(--pixel-shadow);border:2px solid #26394c;background:var(--accent);color:#172b26}
+button.secondary{background:#344862;color:#f4f0d9;border:2px solid #8192a7}
+button:disabled{cursor:not-allowed;filter:saturate(.35)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f6d977;outline-offset:2px}
+input,select,textarea{background:#202d40;border:2px solid #72839a;color:#f4f0d9}
+input::placeholder,textarea::placeholder{color:#a6b1c1}
+.panel,.event-card,.metric,.match,.hero,.tablewrap,.staff-scope{background:var(--panel);border:2px solid var(--border);box-shadow:3px 3px 0 #0b1420}
+.panel .panel{box-shadow:none}
+.hero{background:linear-gradient(135deg,#314b43,#27374a 65%);border:3px solid #8ea38d}
+.hero-mark strong{font-style:normal;text-shadow:4px 4px #101b26}
+.hero-mark i{border-radius:0;transform:rotate(45deg) scale(.65)}
+.hero-mark i:nth-child(2){transform:rotate(45deg) scale(.8)}
+.hero-mark i:nth-child(3){transform:rotate(45deg) scale(1)}
+.logo{border:2px solid #26394c;border-radius:0;font-style:normal;transform:none;box-shadow:3px 3px #080f18}
+.workspace-shell>aside,.shell>aside{background:#202e43;border-right:3px solid #71829b}
+nav button,footer button{box-shadow:none;border:2px solid transparent;background:transparent;color:#d2dce0}
+nav button.selected,footer .selected,.workspace-subnav button.selected,.workspace-subnav button.active{background:var(--accent);color:#172b26;border-color:#172b26;box-shadow:2px 2px #0b1420}
+.workspace-shell.portal-player{--accent:#b9e77e;--panel:#273c43;--border:#68877c}
+.workspace-shell.portal-dojo{--accent:#8cdbdb;--panel:#263d4e;--border:#668ca0}
+.workspace-shell.portal-admin{--accent:#d7bbf2;--panel:#33374c;--border:#8a83a9}
+.workspace-header{border-bottom:3px double var(--border);padding-bottom:14px}
+.workspace-subnav{border:2px solid var(--border);background:#202e43}
+.workspace-shell .panel,.workspace-shell .event-card,.workspace-shell .match,.workspace-shell .metric{background-color:var(--panel)}
+.notice{background:#334d37;color:#e0f5ad;border:2px solid #7b9d66}
+.error{background:#543144;color:#ffe1d9;border:2px solid #c28587}
+.empty{border:2px dashed var(--border)}
+table{border-collapse:collapse}th{color:#dbe7d5;background:#283b50}td,th{border-bottom:1px solid var(--border)}
+.progress,.battle-hp-track{border-radius:0}
+.pill,.role-tag{border:1px solid currentColor}
+img{max-width:100%}
+@media(max-width:760px){.workspace-shell>aside,.shell>aside{border-right:0;border-top:2px solid var(--border)}button{white-space:normal}}
+/* Full-screen battle: original diagonal arena, independent of administrative shell. */
+.fh-landscape-shell{background:#243849;color:#253842;--accent:#dceca8;--panel:#edf1d4;--border:#6a886d;font-size:clamp(12px,2.2vh,19px);overflow:auto}
+.fh-landscape-shell .fh-duel-top{background:#263b48;border-bottom:2px solid #88a496;color:#edf1d4;margin:0;padding:4px 10px;min-height:34px}
+.fh-landscape-shell button,.fh-landscape-shell button.secondary{border-radius:0;box-shadow:2px 2px #435b55}
+.fh-landscape-shell .fh-duel-top button.secondary{box-shadow:none;background:#38565b;border:1px solid #9fb7a5;color:#edf1d4}
+.fh-landscape-shell .battle-center{width:min(100%,1260px);min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(175px,1fr) auto;gap:5px;background:#a4bba0;border:2px solid #496d65;border-radius:0;padding:5px;margin:0 auto}
+.fh-landscape-shell .battle-turn{grid-column:1;background:#365661;border:2px solid #89a999;display:flex;align-items:center;justify-content:space-between;padding:4px 9px;border-radius:0}
+.fh-landscape-shell .battle-turn.myturn{background:#42674c}
+.fh-landscape-shell .battle-turn h2{font-size:clamp(13px,2.7vh,22px)}
+.fh-landscape-shell .battle-turn>div{display:flex;gap:14px;align-items:center}
+.fh-landscape-shell .battle-fighters{position:relative;isolation:isolate;display:block;overflow:hidden;min-height:175px;padding:0;margin:0;border:3px solid #526e6c;border-radius:0;background:repeating-linear-gradient(0deg,#a9d7ab00 0 8px,#f5f4c33b 8px 10px),linear-gradient(175deg,#9bc9c4 0 47%,#d3e3a0 47% 100%)}
+.fh-landscape-shell .battle-fighter{display:contents}
+.fh-landscape-shell .battle-character{display:contents;margin:0}
+.fh-landscape-shell .battle-fighter-name,.fh-landscape-shell .gba-hud,.fh-landscape-shell .battle-mini{position:absolute;width:43%;border-radius:0;z-index:2;min-width:0}
+.fh-landscape-shell .battle-fighter-name{height:24px;overflow:hidden;background:#405d65;color:#f3f4d8;border:2px solid #2d464b;padding:2px 6px;display:flex;gap:5px;flex-wrap:nowrap;align-items:center;white-space:nowrap;font-size:clamp(10px,1.7vh,15px)}
+.fh-landscape-shell .battle-fighter-name strong{overflow:hidden;text-overflow:ellipsis;color:#f3f4d8}
+.fh-landscape-shell .battle-fighter-name small{color:#e4edcd;white-space:nowrap;margin-left:auto}
+.fh-landscape-shell .opponent .battle-fighter-name{left:3%;top:5%}
+.fh-landscape-shell .own .battle-fighter-name{right:3%;bottom:calc(5% + 79px)}
+.fh-landscape-shell .gba-hud{padding:4px 7px;background:#f2f1d8;border:2px solid #3e5b63;box-shadow:3px 3px #74928a;color:#24383b;text-align:left;max-height:72px;overflow:auto}
+.fh-landscape-shell .opponent .gba-hud{left:3%;top:calc(5% + 24px)}
+.fh-landscape-shell .own .gba-hud{right:3%;bottom:calc(5% + 28px)}
+.fh-landscape-shell .gba-hud h3{font-size:clamp(13px,2.6vh,22px);margin:0;overflow-wrap:anywhere}
+.fh-landscape-shell .battle-character>div:last-child{width:43%}
+.fh-landscape-shell .battle-hp-track{margin:1px 0 0;height:9px;background:#617b76;border:1px solid #395660}
+.fh-landscape-shell .battle-hp-track i{background:#4eab63}
+.fh-landscape-shell .duel-hp-readout{display:flex;gap:4px;align-items:baseline;line-height:1.15}
+.fh-landscape-shell .battle-hp strong,.fh-landscape-shell .opponent .battle-hp strong{color:#253d39;font-size:clamp(13px,2.8vh,21px)}
+.fh-landscape-shell .battle-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.fh-landscape-shell .opponent .battle-mini{left:3%;top:calc(5% + 85px)}
+.fh-landscape-shell .own .battle-mini{right:3%;bottom:5%}
+.fh-landscape-shell .battle-mini>div{min-width:0;overflow:hidden;background:#e0e6ca;border:1px solid #536f6c;padding:2px 3px;line-height:1.15;white-space:nowrap;border-radius:0}
+.fh-landscape-shell .battle-mini strong{display:block;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.fh-landscape-shell .battle-mini small{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis}
+.fh-landscape-shell .duel-portrait{position:absolute;width:44%;height:54%;display:grid;place-items:center;background:none;z-index:1}
+.fh-landscape-shell .duel-portrait:before{content:"";position:absolute;bottom:0;width:84%;height:23%;background:#769b70;border:3px solid #597b5f;clip-path:polygon(12% 0,88% 0,100% 32%,100% 70%,88% 100%,12% 100%,0 70%,0 32%);box-shadow:0 4px #4c7459}
+.fh-landscape-shell .opponent .duel-portrait{right:3%;top:1%}
+.fh-landscape-shell .own .duel-portrait{left:3%;bottom:1%}
+.fh-landscape-shell .battle-art{position:relative;width:clamp(52px,24vh,160px);height:clamp(52px,24vh,160px);border:0;background:none;display:grid;place-items:center}
+.fh-landscape-shell .battle-art img{height:100%;width:100%;object-fit:contain}
+.fh-landscape-shell .battle-art span{background:#354f57;border:3px solid #e8f0c2;box-shadow:3px 3px #4b7060;color:#e8f0c2;font-size:26px;padding:6px}
+.fh-landscape-shell .battle-actions{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:5px;border:3px solid #354b59;border-radius:0;background:#e5ecd4;padding:5px;min-width:0;align-self:stretch;box-shadow:none}
+.fh-landscape-shell .gba-command-note{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;background:#395963;border:2px solid #88a39d;padding:5px;color:#f6f2db}
+.fh-landscape-shell .gba-command-note h3{color:#f6f2db;margin:0;font-size:clamp(12px,2.2vh,18px)}
+.fh-landscape-shell .gba-command-note .duel-motion-bar{background:transparent;border:0;color:#f6f2db;padding:0;box-shadow:none;font-size:clamp(10px,1.8vh,14px)}
+.fh-landscape-shell .gba-command-note .duel-motion-bar *{color:inherit}
+.fh-landscape-shell .battle-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0}
+.fh-landscape-shell .battle-skills button{display:flex;flex-direction:column;justify-content:center;min-height:34px;min-width:0;background:#f6f3df;border:2px solid #607a75;border-radius:0;box-shadow:2px 2px #93a999;padding:4px 7px;white-space:normal;text-align:left;color:#263a40;overflow-wrap:anywhere;font-size:clamp(12px,2.2vh,19px)}
+.fh-landscape-shell .battle-skills button span{color:#496660;font-size:clamp(10px,1.7vh,14px)}
+.fh-landscape-shell .battle-skills button:disabled{background:#aabbb0;color:#52625a;border-color:#84968c;opacity:1;box-shadow:none}
+.fh-landscape-shell .fh-swap-toggle{min-height:28px;padding:3px 6px;align-self:start;font-size:clamp(11px,2vh,16px)}
+.fh-landscape-shell .fh-swap-panel,.fh-landscape-shell .fh-duel-drawer{border-radius:0;border:3px solid #3d5e60;background:#e7edd2}
+.fh-landscape-shell .battle-result{overflow:auto;max-height:35vh;border-radius:0}
+.fh-landscape-shell .battle-effect-chip{padding:0 3px;font-size:10px;border-radius:0}
+/* Dedicated move decision screen: two success paths on left; fail and back on right. */
+.fh-landscape-shell .gba-skill-page{position:fixed;inset:0;z-index:1503;background:#e8eddc;color:#243943;display:flex;flex-direction:column;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain}
+.gba-skill-head{display:flex;align-items:center;gap:10px;background:#365965;border:3px solid #243b46;padding:8px 12px;margin:0;color:#f6f3dd;box-shadow:3px 3px #9aafa3}
+.gba-skill-head h2{margin:0;color:#f6f3dd;font-size:clamp(20px,4.6vh,36px)}.gba-skill-head small{color:#e1e9d2}
+.gba-skill-damage{margin-left:auto;display:flex;align-items:center;gap:8px}.gba-skill-damage strong{font-size:clamp(26px,6vh,50px);color:#d6ed9a}.gba-signal{font-size:12px;white-space:nowrap;color:#cee69c}
+.gba-skill-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:8px}
+.gba-success-panel{background:#c1d8a7;border:3px solid #54775f;padding:8px;overflow:auto;display:flex;flex-direction:column;gap:7px;min-height:0}
+.gba-success-panel h3,.gba-skill-side h3{margin:0;font-size:clamp(14px,3vh,22px);color:#263e42}
+.gba-success-panel p{color:#3e574d;font-size:clamp(12px,2.5vh,17px);line-height:1.35}
+.fh-landscape-shell .gba-success-panel>button{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:normal;text-align:left;min-height:52px;padding:9px 12px;background:#f8f4e2;border:3px solid #5a7b64;box-shadow:3px 3px #8ca58e;color:#293c40}
+.fh-landscape-shell .gba-success-panel>button span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fh-landscape-shell .gba-success-panel>button strong{font-size:clamp(15px,3.2vh,24px)}
+.fh-landscape-shell .gba-success-panel>button small{font-size:clamp(11px,2.4vh,16px);color:#456259}
+.fh-landscape-shell .gba-success-panel>button b{font-size:clamp(23px,5vh,38px);flex-shrink:0}
+.fh-landscape-shell .gba-success-panel>button.gba-extra-choice{background:#425d6f;color:#f5f1d9;border-color:#283f4e}
+.fh-landscape-shell .gba-success-panel>button.gba-extra-choice small{color:#dfebc9}
+.fh-landscape-shell .gba-skill-side{position:static;width:auto;height:auto;display:grid;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:8px;padding:0;border:0;background:none;min-height:0}
+.gba-skill-side>div{display:flex;flex-direction:column;gap:5px;background:#d5dbcc;border:2px solid #84968d;padding:6px;min-height:0}
+.fh-landscape-shell .gba-skill-side button{white-space:normal;display:grid;place-content:center;text-align:center;gap:5px;font-size:clamp(17px,3.9vh,30px);min-height:0;padding:5px}
+.fh-landscape-shell .gba-skill-side button small{font-size:clamp(10px,2vh,14px)}
+.fh-landscape-shell .gba-skill-side .battle-fail{flex:1;background:#a75f57;color:#fff0d9;border:3px solid #71433f}
+.fh-landscape-shell .gba-skill-side .gba-skill-back{background:#e9e6d1;color:#2c4247;border:3px solid #84968d}
+.gba-skill-footer{background:#344f57;border:2px solid #243e4a;color:#e1e8ce;padding:5px;text-align:center;font-size:12px}
+.gba-skill-footer b{color:#f4f6ae}
+.gba-effect-notes{padding:4px;border-top:1px dashed #78927b}
+@media(max-height:390px) and (orientation:landscape){.fh-landscape-shell .battle-center{grid-template-rows:auto minmax(149px,1fr) auto}.fh-landscape-shell .battle-fighters{min-height:149px}.fh-landscape-shell .battle-fighter-name{height:20px}.fh-landscape-shell .opponent .gba-hud{top:calc(5% + 20px)}.fh-landscape-shell .own .battle-fighter-name{bottom:calc(5% + 67px)}.fh-landscape-shell .own .gba-hud{bottom:calc(5% + 25px)}.fh-landscape-shell .opponent .battle-mini{top:calc(5% + 68px)}.fh-landscape-shell .gba-hud{padding:2px 5px}.fh-landscape-shell .gba-skill-head{padding:4px 8px}.fh-landscape-shell .gba-skill-page{gap:4px;padding-top:4px;padding-bottom:4px}.gba-skill-body{gap:4px}.gba-success-panel{gap:4px;padding:5px}.fh-landscape-shell .gba-success-panel>button{min-height:42px;padding:5px 8px}}
+.fh-landscape-shell,.fh-landscape-shell *:not(svg):not(path){font-family:"FH Pixel TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+.workspace-bottom{background:#202e43;border-top:3px solid var(--border)}
+.workspace-shell .workspace-card{border-radius:0;border:2px solid var(--border);box-shadow:3px 3px #0b1420}
+.workspace-shell .workspace-card:hover{border-color:var(--accent)}
+.fh-landscape-shell .battle-hp span{color:#4b655e}
+.fh-landscape-shell .battle-skills button:focus-visible,.fh-landscape-shell .gba-skill-page button:focus-visible{outline:3px solid #2a5760;outline-offset:1px}
+.workspace-shell nav button.selected,.workspace-shell .workspace-bottom nav button.selected{background:var(--accent);color:#182d30;border-color:#20313d;box-shadow:2px 2px #0b1420}
+.workspace-links a,.workspace-gate a,.duel-skill-editor,.duel-skill-view,.duel-effects,.duel-stat-card,.duel-stat-table,.fh-profile-metrics div,.fh-wizard details,.rank-motion-dialog,.rank-streak,.duel-result-fx,.duel-motion-bar,.duel-motion-title span,.duel-dice,.duel-stat-combo span{border-radius:0}
+.duel-skill-editor,.duel-skill-view,.duel-effects,.duel-stat-card,.fh-profile-metrics div{background:#203347;border-color:#71829b}
+.duel-banner,.duel-stats-head{background:linear-gradient(120deg,#344c48,#263747)}
+.fh-landscape-shell .gba-command-note .duel-motion-bar{min-height:0;gap:3px}
+.fh-landscape-shell .gba-command-note .duel-motion-bar p{line-height:1.2}
+.fh-landscape-shell .battle-mini .ko{opacity:.65}
+.fh-landscape-shell .gba-skill-page .battle-fx select{background:#f2f0db;color:#263d42;border:2px solid #71895c}

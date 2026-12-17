@@ -95,4 +95,13 @@ const blade=await rpc('fh_blade_create',['測試盃',5,4]);const code=(await rpc
 let played=0;for(let i=0;i<6;i++){const st=await rpc('fh_blade_state',[blade]);if(st.status==='finished')break;const m=st.matches.find(m=>!m.winner);assert.ok(m);await assert.rejects(rpc('fh_blade_score',[blade,m.id,2,1]),/比分/);await as(b);await assert.rejects(rpc('fh_blade_score',[blade,m.id,4,1]),/房主/);await as(a);await rpc('fh_blade_score',[blade,m.id,4,1]);played++}
 assert.equal(played,4);const final=await rpc('fh_blade_state',[blade]);assert.equal(final.status,'finished');assert.ok(final.champion);assert.equal((await rpc('fh_blade_list'))[0].status,'finished');assert.equal((await rpc('fh_player_card',[a,0])).rating.points,card.rating.points);
 console.log('V2.19：公開檔案隱私、排行榜、最近房間、5 人單淘汰輪空、比分、房主權限、既有積分保留通過');
+
+await db.exec('reset role');const v221=fs.readFileSync(new URL('../supabase/upgrade-v221.sql',import.meta.url),'utf8');await db.exec(v221);await db.exec(v221);
+await as(a);let settledRoom=await rpc('duel_room_state',[one]);let settlement=await rpc('fh_duel_settlement',[one,settledRoom.battle.revision]);assert.equal(settlement.rated,true);assert.equal(settlement.result,'win');assert.equal(settlement.points-settlement.before_points,settlement.delta);
+assert.equal(await rpc('fh_duel_settlement',[one,settledRoom.battle.revision-1]),null);
+await as(b);const theirSettlement=await rpc('fh_duel_settlement',[one,settledRoom.battle.revision]);assert.equal(theirSettlement.result,'loss');assert.equal(theirSettlement.delta,-20);
+await as(d);assert.equal(await rpc('fh_duel_settlement',[one,settledRoom.battle.revision]),null);await as(null);await assert.rejects(rpc('fh_duel_settlement',[one,settledRoom.battle.revision]),/permission denied/);
+await as(a);const closedRoom=await rpc('duel_room_state',[ignored]);assert.equal(await rpc('fh_duel_settlement',[ignored,closedRoom.battle.revision]),null);
+assert.equal((await rpc('fh_player_card',[a,0])).rating.points,card.rating.points);
+console.log('V2.21：真實本場帳本結算、版號防過期、雙方各自積分、非參賽者隔離、匿名拒絕與無資料變更通過');
 await db.close();console.log('V2.16：舊戰績保留、雙方有效攻擊、勝負平局、連勝、同對手每日上限、反向房主、裁判撤銷遞補及重判、匿名隔離、重複升級、段位與零分下限測試通過');

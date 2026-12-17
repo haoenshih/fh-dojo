@@ -235,3 +235,48 @@
 @media(max-width:650px){.fh-home-categories,.fh-home-ranks{gap:8px}.fh-home-ranks .panel{padding:10px}.fh-home-ranks h3{font-size:14px}.fh-rankrow{grid-template-columns:17px minmax(0,1fr) auto;font-size:12px;gap:4px}.fh-game-card{min-height:125px;padding:13px}.fh-game-card i{font-size:70px}.fh-profile .workspace-subnav button{font-size:12px;padding:8px}}
 @media(orientation:landscape) and (max-height:530px){.fh-duel-top{padding:4px 9px}.fh-landscape-shell .battle-center{padding:5px;margin:0 auto;gap:4px;min-height:0;flex:1;grid-template-columns:minmax(0,1fr) minmax(220px,.7fr)}.fh-landscape-shell .battle-turn{padding:4px 7px}.fh-landscape-shell .battle-turn h2{font-size:14px}.fh-landscape-shell .battle-fighters{padding:5px}.fh-landscape-shell .battle-art{width:75px;height:75px}.fh-landscape-shell .battle-actions{padding:5px}.fh-landscape-shell .battle-skills button{padding:4px 6px;font-size:13px}.fh-landscape-shell .battle-mini{font-size:10px}.fh-landscape-shell .fh-skill-dialog,.fh-landscape-shell .fh-swap-panel,.fh-landscape-shell .fh-duel-drawer{inset:5% 9%;padding:12px}.fh-landscape-shell .battle-character{gap:2px}.fh-landscape-shell .duel-motion-bar{font-size:11px}}
 .fh-landscape-shell .battle-hp strong{color:#244b23}.fh-landscape-shell .opponent .battle-hp strong{color:#a23d38}.fh-landscape-shell .battle-turn.myturn{background:#385b36}.fh-landscape-shell .battle-skills button:disabled{background:#a4ad93;color:#4a5140;border-color:#7b8568;box-shadow:none;opacity:.85}.fh-landscape-shell .battle-character>div:last-child{width:100%}.fh-landscape-shell .battle-result{background:#dce8b7;color:#233c22}.fh-landscape-shell .duel-motion-bar{color:#263926;background:#dfebbd;border-color:#71895c}.fh-landscape-shell .battle-fighter.own{background:transparent}.fh-landscape-shell .battle-character{margin:4px 0}.fh-landscape-shell .battle-effect-chip{color:#2c482a;background:#b6ca91;border:1px solid #7a925f}.fh-landscape-shell .battle-swaps button:disabled{opacity:.45}
+
+/* FH V2.20–2.21 original handheld-style action presentation. No game logic. */
+.fh-landscape-shell .battle-fighters{position:relative;isolation:isolate}
+.fh-landscape-shell .fh-fighter-art{transform-origin:50% 85%;position:relative;will-change:transform}
+.fh-landscape-shell .battle-fighter.own{--fh-dir:1}
+.fh-landscape-shell .battle-fighter.opponent{--fh-dir:-1}
+.fh-landscape-shell .fh-fallen{filter:grayscale(1);opacity:.42}
+.motion-on .fh-fighter-art.fx-idle:not(.fh-fallen){animation:fh221-breathe 2.8s ease-in-out infinite}
+.motion-on .fh-fighter-art.fx-strike{animation:fh221-strike 600ms cubic-bezier(.2,.8,.25,1) both}
+.motion-on .fh-fighter-art.fx-miss{animation:fh221-miss 650ms ease-out both}
+.motion-on .fh-fighter-art.fx-hurt,.motion-on .fh-fighter-art.fx-impact{animation:fh221-hurt 620ms ease-out both}
+.motion-on .fh-fighter-art.fx-ko{animation:fh221-ko 1000ms ease-out both}
+.motion-on .fh-fighter-art.fx-swap{animation:fh221-swap 680ms cubic-bezier(.16,.8,.3,1) both}
+.motion-on .fh-fighter-art.fx-heal{animation:fh221-heal 800ms ease-out both}
+@keyframes fh221-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.025)}}
+@keyframes fh221-strike{0%,100%{transform:none}20%{transform:translateX(calc(var(--fh-dir)*-7px)) scale(.95)}43%{transform:translateX(calc(var(--fh-dir)*24px)) scale(1.12)}68%{transform:translateX(calc(var(--fh-dir)*10px))}}
+@keyframes fh221-miss{0%,100%{transform:none}30%{transform:translateX(calc(var(--fh-dir)*9px)) rotate(4deg)}60%{transform:translateX(calc(var(--fh-dir)*-6px))}}
+@keyframes fh221-hurt{0%,100%{transform:none;filter:none}25%{transform:translateX(-5px);filter:brightness(1.32)}47%{transform:translateX(4px);filter:none}65%{transform:translateX(-2px)}}
+@keyframes fh221-ko{0%{filter:none;opacity:1;transform:none}40%{transform:translateY(5px) rotate(6deg)}100%{filter:grayscale(1);opacity:.42;transform:translateY(8px) scale(.84)}}
+@keyframes fh221-swap{0%{transform:translateX(calc(var(--fh-dir)*-25px)) scale(.7);opacity:.15}100%{transform:none;opacity:1}}
+@keyframes fh221-heal{0%,100%{filter:none;transform:none}50%{filter:drop-shadow(0 0 9px #6eab4e);transform:scale(1.06)}}
+.fh-landscape-shell .fh-miss-label{background:#3b4650;color:#f3f6fa;text-shadow:none;font-size:clamp(16px,3vw,27px)}
+.fh-hit-stage{position:absolute;inset:0;pointer-events:none;border:3px solid #edf8b9;opacity:0;z-index:3;animation:fh221-impact-frame .5s ease-out both}
+@keyframes fh221-impact-frame{0%{opacity:0}25%{opacity:.8;transform:translateX(-2px)}55%{opacity:.3;transform:translateX(2px)}100%{opacity:0;transform:none}}
+.fh-turn-banner{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#293f26;color:#edf7c9;font-size:clamp(16px,3vw,26px);font-weight:900;letter-spacing:.05em;border:2px solid #dbe8ad;box-shadow:4px 4px #607c4b;padding:8px 25px;animation:fh221-turn 1s ease-in-out both}
+@keyframes fh221-turn{0%{opacity:0;transform:translate(-75%,-50%)}18%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-25%,-50%)}}
+.fh-opening{position:fixed;inset:0;z-index:1505;display:grid;grid-template-columns:1fr auto 1fr;align-content:center;align-items:center;justify-items:stretch;gap:12px;padding:clamp(12px,4vw,45px);background:linear-gradient(115deg,#293c28 0 47%,#c3d29b 47% 51%,#435044 51%);color:#edf5ce;text-align:center;overflow:auto}
+.fh-opening-team{min-width:0;display:grid;gap:12px;animation:fh221-enter .55s cubic-bezier(.16,.8,.3,1) both}
+.fh-opening-team.team-right{--intro-dir:1}
+.fh-opening-team.team-left{--intro-dir:-1}
+.fh-opening-team>strong{font-size:clamp(17px,3vw,27px);overflow-wrap:anywhere}
+.fh-opening-team>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.fh-opening-team>div>div{min-width:0;display:grid;justify-items:center;gap:5px}
+.fh-opening .battle-art{width:100%;max-width:100px;aspect-ratio:1;height:auto;min-height:40px;background:#c7d5a02a;border:1px solid #d0dc9c55}
+.fh-opening-team small{font-size:clamp(10px,1.7vw,15px);overflow-wrap:anywhere}
+.fh-opening-vs{font-size:clamp(35px,8vw,94px);font-style:italic;color:#273d25;text-shadow:2px 2px #f1f8c7;animation:fh221-vs .6s .18s cubic-bezier(.16,.8,.3,1) both}
+.fh-opening>button{grid-column:1/-1;justify-self:center;margin-top:10px}
+@keyframes fh221-enter{from{opacity:0;transform:translateX(calc(var(--intro-dir)*35px))}to{opacity:1;transform:none}}
+@keyframes fh221-vs{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.fh-media-controls{display:grid;gap:10px}.fh-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}.fh-media-grid label{display:flex;align-items:center;gap:7px;color:#263c24;flex-wrap:wrap}.fh-media-grid input[type=checkbox]{width:auto;accent-color:#4c793c}.fh-media-grid input[type=range]{padding:0;width:100%;accent-color:#4c793c}.fh-media-controls small{color:#42513c}
+.fh-settle{display:flex;justify-content:center;align-items:center;gap:15px;padding:12px;background:#253c28;color:#edf3d0;border-radius:6px;flex-wrap:wrap}.fh-settle p{margin:4px 0;color:#e5efcc}.fh-settle small{color:#bac8a7}.fh-settle .rank-badge{color:#eef7d2}.fh-settle .rank-v217{--em-size:54px}
+@media(prefers-reduced-motion:reduce){.fh-opening *, .fh-opening *::before,.fh-opening *::after,.fh-hit-stage,.fh-turn-banner{animation:none!important;transition:none!important}.fh-turn-banner{display:none}}
+@media(orientation:landscape) and (max-height:430px){.fh-opening-team{gap:8px}.fh-opening .battle-art{max-width:70px}.fh-opening{padding:10px}.fh-media-grid{gap:5px 10px}.fh-settle{padding:6px}}
+.fh-swap-depart{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0}.motion-on .fh-swap-depart{animation:fh221-depart .32s ease-in both}.motion-on .fh-fighter-art.fx-swap{animation-delay:.18s;animation-fill-mode:both}
+@keyframes fh221-depart{0%{opacity:.85;transform:none}100%{opacity:0;transform:translateX(calc(var(--fh-dir)*-35px)) scale(.65)}}
