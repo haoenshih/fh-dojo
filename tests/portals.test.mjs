@@ -8,7 +8,7 @@ const tabs=(portal,a)=>portalGroups(portal,a).flatMap(g=>g.items.map(([id])=>id)
 test('玩家首頁只顯示四個整合功能，不顯示管理員和裁判',()=>{
  for(const a of [access(),access(role('owner'))]){
   assert.deepEqual(portalGroups('player',a).map(g=>g.id),['competition','duel','social','account']);
-  assert.deepEqual(tabs('player',a),['events','live','rank','duel','teams','friends','profile']);
+  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','profile']);
   assert.equal(portalTab('player','memberAdmin',a),'events');
  }
  assert.equal(portalAllowed('admin',access()),false);
@@ -41,4 +41,10 @@ test('混合職務依功能切換授權道館範圍',()=>{
 test('道館公開賽況轉到玩家獨立入口，保留賽事與道館',()=>{
  const u=new URL(publicEventHref({id:'abc',store_id:'A'},'四驅車'),'https://example.org');
  assert.equal(u.pathname,'/player');assert.equal(u.searchParams.get('view'),'live');assert.equal(u.searchParams.get('event'),'abc');assert.equal(u.searchParams.get('store'),'A');assert.equal(u.searchParams.get('sport'),'四驅車');
+});
+test('榮耀管理僅平台 owner 可進入，玩家可看獨立賽季排名',()=>{
+ const owner=access(role('owner')),manager=access(role('manager'));
+ for(const t of ['seasonAdmin','achievementAdmin','rewardAdmin','rewardGrants']){
+ assert.equal(portalTab('admin',t,owner),t);assert.equal(portalTab('admin',t,manager),'platformHome');assert.equal(portalTab('player',t,owner),'events');}
+ assert.equal(portalTab('player','seasonRank',access()),'seasonRank');
 });
