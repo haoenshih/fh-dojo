@@ -11,6 +11,7 @@ import {screenHref,screenModel} from '../lib/projection.mjs';
 import {QRCheckinDesk,PlayerVenue,VenueDesk,ForfeitButton,useVenueCalls} from './venue.jsx';
 import {bibLabel,stationState} from '../lib/venue.mjs';
 import {HallOfFame,DisplayTitle,usePublicTitles} from './profile-glory.jsx';
+import {DojoLeagueDesk} from './dojo-league.jsx';
 import {DojoCenter,DojoManage,DojoRules} from './dojo-glory.jsx';
 import HeatTree from './heat-tree.jsx';
 import MatchTree from './match-tree.jsx';
@@ -204,6 +205,7 @@ export default function Workspace({portal='player'}){
  {tab==='dojoGlory'&&<DojoCenter db={db} user={user} stores={data.stores}/>}
  {tab==='dojoGloryManage'&&canAdmin&&<>{staffHeader()}{activeStore&&<DojoManage key={activeStoreId} db={db} store={activeStore}/>}</>}
  {tab==='dojoRules'&&owner&&<DojoRules db={db}/>}
+ {tab==='dojoLeagueDesk'&&canReferee&&<>{staffHeader()}{activeStore&&<DojoLeagueDesk key={activeStoreId} db={db} store={activeStore} stores={data.stores} manager={manage(activeStoreId)} owner={owner} user={user}/>}</>}
  {tab==='testLab'&&owner&&<TestLab key={user?.id}/>}
  {tab==='competitionAdmin'&&owner&&<CompetitionAdmin db={db}/>}
  {['seasonAdmin','achievementAdmin','rewardAdmin','rewardGrants'].includes(tab)&&owner&&<GloryAdmin key={tab} db={db} profiles={data.profiles} stores={data.stores} tab={tab}/>}

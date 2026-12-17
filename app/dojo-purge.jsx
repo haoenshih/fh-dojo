@@ -4,7 +4,7 @@ import DojoRemove from './dojo-remove.jsx';
 import {archivedDojoOptions,dojoSuffix,canPurgeDojo} from '../lib/dojo-purge.mjs';
 import {readRpc,errorMessage} from '../lib/workspace-load.mjs';
 import './dojo-purge.css';
-const labels={events:'賽事',entries:'報名紀錄',matches:'對戰比分',heats:'多人場次',official_rooms:'正式決鬥房間',memberships:'道館成員歷史',requests:'加入申請',staff:'道館權限',announcements:'公告',review_rooms:'保留的獨立決鬥（解除裁判關聯）'};
+const labels={events:'賽事',entries:'報名紀錄',matches:'對戰比分',heats:'多人場次',official_rooms:'正式決鬥房間',memberships:'道館成員歷史',requests:'加入申請',staff:'道館權限',announcements:'公告',dojo_cups:'相關聯合淘汰賽（整棵籤表）',dojo_battles:'道館對抗賽（雙方紀錄）',dojo_activities:'道館活動',review_rooms:'保留的獨立決鬥（解除裁判關聯）'};
 export default function ArchivedDojoManager({db,stores,busy,restore,onPurged}){
  const list=archivedDojoOptions(stores);
  const [picked,P]=useState(''),[result,R]=useState(null),[message,M]=useState('');

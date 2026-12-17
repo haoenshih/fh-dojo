@@ -1,0 +1,102 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+import {TestLab,BOT,OWNER} from '../lib/test-lab-engine.mjs';
+const db=new PGlite(),lab=new TestLab(db),root=()=>db.exec('reset role'),q=(s,p=[])=>lab.rows(s,p),count=async(s,p=[])=>Number((await q(s,p))[0].n);
+const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql','upgrade-v229.sql','upgrade-v230.sql','upgrade-v231.sql','upgrade-v232.sql','upgrade-v233.sql','upgrade-v234.sql','upgrade-v2341.sql'];
+const sql=f=>fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8');
+const archive=(id)=>lab.rpc('fh_set_dojo_active',[id,false,'測試道館','測試移除']);
+const purge=(id,suffix=id.slice(-8))=>lab.rpc('fh_purge_dojo',[id,'測試道館',suffix,'測試永久清除']);
+try{
+ await db.exec('create role service_role');await lab.init(files.map(sql).join('\n'));await db.exec(sql('upgrade-v2342.sql'));await db.exec(sql('upgrade-v238.sql'));await db.exec(sql('upgrade-v238.sql'));
+ const home='00000000-0000-4000-8000-000000000002';
+ await lab.bots(24);await root();
+ const away=(await q("insert into public.stores(name,region,address) values('客隊道館','新北','測試地址') returning id"))[0].id;
+ const unrelated=(await q("insert into public.stores(name,region) values('其他道館','測試') returning id"))[0].id;
+ await q("insert into public.staff(user_id,store_id,role) values($1,$2,'manager'),($3,$4,'manager'),($5,$2,'referee'),($6,$7,'manager')",[BOT(21),home,BOT(22),away,BOT(23),BOT(24),unrelated]);
+ const h=Array.from({length:10},(_,i)=>BOT(i+1)),w=Array.from({length:10},(_,i)=>BOT(i+11));
+ for(const [sid,players] of [[home,h],[away,w]])for(const player of players)await q('insert into public.fh_dojo_memberships(store_id,player_id) values($1,$2)',[sid,player]);
+ await lab.as(BOT(24));await assert.rejects(lab.rpc('fh_dojo_office_set',[home,h[0],'leader',true,true]));
+ await lab.as(BOT(21));for(let i=0;i<h.length;i++)await lab.rpc('fh_dojo_office_set',[home,h[i],i===0?'leader':'member',true,true]);
+ await assert.rejects(lab.rpc('fh_dojo_office_set',[home,h[1],'leader',true,true]),/已有此職位/);
+ assert.equal(await lab.rpc('can_manage',[home]),true);
+ await lab.as(h[0]);assert.equal(await lab.rpc('can_manage',[home]),false);await assert.rejects(lab.rpc('fh_dojo_activity_save',[home,null,'越權','practice','2027-01-02T10:00:00Z','2027-01-02T12:00:00Z','']));
+ await lab.as(BOT(22));for(let i=0;i<w.length;i++)await lab.rpc('fh_dojo_office_set',[away,w[i],i===0?'chief':'member',true,true]);
+ await lab.as(BOT(21));const activity=await lab.rpc('fh_dojo_activity_save',[home,null,'週末練習','practice','2027-01-02T10:00:00Z','2027-01-02T12:00:00Z','台灣時間']);
+ await lab.rpc('fh_dojo_activity_save',[home,activity,'週末練習更新','exchange','2027-01-02T10:00:00Z','2027-01-02T12:00:00Z','活動']);
+ await lab.as(BOT(22));await assert.rejects(lab.rpc('fh_dojo_activity_delete',[home,activity]));
+ await lab.as(null);let publicCard=await lab.rpc('fh_dojo_public',[home]);assert.equal(publicCard.offices.length,10);assert.equal(publicCard.stats['戰鬥陀螺'].xp,0);assert.equal(publicCard.stats['PLAKORO寶可骰'].xp,0);
+ assert.equal((await lab.rpc('fh_dojo_calendar',[home,'2027-01-01T00:00:00Z','2027-02-01T00:00:00Z']))[0].title,'週末練習更新');assert.equal((await lab.rpc('fh_dojo_player',[h[0]])).membership.title,'leader');
+ assert.equal((await lab.rpc('fh_dojo_battle_list',[home,false])).length,0);await assert.rejects(lab.rpc('fh_dojo_battle_list',[home,true]));
+ const create=(mode,sport='戰鬥陀螺',size=3,players=h.slice(0,size),target=sport==='戰鬥陀螺'?4:2)=>lab.rpc('fh_dojo_battle_create',[home,away,'測試道館聯賽',sport,mode,size,target,'2027-01-02T07:00:00Z',mode==='homeaway'?'2027-01-09T07:00:00Z':null,'實體對戰',players]);
+ const detail=id=>lab.rpc('fh_dojo_battle_detail',[id]);
+ const accept=async(id,size)=>{await lab.as(BOT(22));await lab.rpc('fh_dojo_battle_accept',[id,w.slice(0,size),0]);return detail(id)};
+ const score=async(id,seq,x,y,rev)=>{await lab.as(BOT(23));await lab.rpc('fh_dojo_battle_score',[id,seq,x,y,rev]);return detail(id)};
+ const confirm=async(id)=>{await lab.as(BOT(21));let b=await detail(id);await lab.rpc('fh_dojo_battle_confirm',[id,'home',b.revision]);b=await detail(id);assert.equal(b.status,'review');assert.equal(b.home_confirm,true);await lab.as(OWNER);await assert.rejects(lab.rpc('fh_dojo_battle_confirm',[id,'home',b.revision]));await lab.as(BOT(22));await lab.rpc('fh_dojo_battle_confirm',[id,'away',b.revision]);b=await detail(id);assert.equal(b.status,'finished');return b};
+ await lab.as(BOT(21));await assert.rejects(create('fixed','戰鬥陀螺',3,[h[0],h[0],h[1]]),/不可重複/);await assert.rejects(create('fixed','戰鬥陀螺',3,w.slice(0,3)),/非本道館/);
+ let id=await create('fixed'),d=await detail(id);assert.equal(d.status,'pending');
+ await lab.as(BOT(24));assert.equal(await detail(id),null);await assert.rejects(lab.rpc('fh_dojo_battle_accept',[id,w.slice(0,3),0]));
+ await lab.as(null);assert.equal(await detail(id),null);assert.equal((await lab.rpc('fh_dojo_battle_list',[home,false])).length,0);
+ await lab.as(OWNER);await assert.rejects(lab.rpc('fh_set_dojo_active',[home,false,'測試道館','測試移除']),/未完成/);
+ d=await accept(id,3);assert.equal(d.games.length,3);
+ await lab.as(null);assert.equal((await detail(id)).games.length,3);assert.equal((await detail(id)).audit.length,0);
+ await lab.as(BOT(23));await assert.rejects(lab.rpc('fh_dojo_battle_score',[id,2,4,0,d.revision]),/依順序/);await assert.rejects(lab.rpc('fh_dojo_battle_score',[id,1,4,4,d.revision]),/比分/);
+ await root();await q("insert into public.staff(user_id,store_id,role) values($1,$2,'referee')",[h[0],home]);
+ await lab.as(h[0]);await assert.rejects(lab.rpc('fh_dojo_battle_score',[id,1,4,0,d.revision]),/參賽/);
+ d=await score(id,1,4,1,d.revision);d=await score(id,2,2,4,d.revision);d=await score(id,3,5,3,d.revision);assert.equal(d.status,'review');assert.equal(d.home_total,2);assert.equal(d.away_total,1);
+ let growth=await lab.rpc('fh_dojo_growth_card',[home]);assert.equal(growth.stats['戰鬥陀螺'].battle_points,0);assert.equal(growth.stats['戰鬥陀螺'].xp,0);
+ await lab.as(BOT(21));await lab.rpc('fh_dojo_battle_confirm',[id,'home',d.revision]);d=await detail(id);await lab.rpc('fh_dojo_battle_reopen',[id,2,d.revision,'第2場異議']);d=await detail(id);assert.equal(d.home_confirm,false);assert.equal(d.games[2].score_home,null);
+ d=await score(id,2,4,2,d.revision);d=await score(id,3,1,4,d.revision);d=await confirm(id);assert.equal(d.winner,'home');
+ growth=await lab.rpc('fh_dojo_growth_card',[home]);assert.equal(growth.stats['戰鬥陀螺'].battle_points,100);assert.equal(growth.stats['戰鬥陀螺'].xp,150);assert.equal(growth.stats['PLAKORO寶可骰'].xp,0);assert.ok(growth.achievements.some(x=>x.metric==='battle_wins'&&x.sport==='戰鬥陀螺'&&x.unlocked));
+ await lab.as(BOT(21));await assert.rejects(lab.rpc('fh_dojo_battle_cancel',[id,d.revision,'事後取消']),/不可取消/);
+ // cumulative mode uses raw score totals, different from match-win mode.
+ let agg=await create('aggregate','戰鬥陀螺',3);d=await accept(agg,3);d=await score(agg,1,4,3,d.revision);d=await score(agg,2,4,3,d.revision);d=await score(agg,3,0,4,d.revision);assert.equal(d.winner,'away');assert.equal(d.home_total,8);assert.equal(d.away_total,10);await confirm(agg);
+ // gauntlet, distinct sport and maximum possible match count (3+3-1).
+ await lab.as(BOT(21));let gauntlet=await create('gauntlet','PLAKORO寶可骰',3);d=await accept(gauntlet,3);assert.equal(d.games.length,1);d=await score(gauntlet,1,2,0,d.revision);assert.equal(d.games[1].home_pos,1);assert.equal(d.games[1].away_pos,2);
+ d=await score(gauntlet,2,0,2,d.revision);assert.equal(d.games[2].home_pos,2);d=await score(gauntlet,3,2,1,d.revision);d=await score(gauntlet,4,1,2,d.revision);d=await score(gauntlet,5,2,0,d.revision);assert.equal(d.status,'review');assert.equal(d.winner,'home');await confirm(gauntlet);
+ growth=await lab.rpc('fh_dojo_growth_card',[home]);assert.equal(growth.stats['PLAKORO寶可骰'].battle_wins,1);assert.equal(growth.stats['戰鬥陀螺'].battle_wins,1);
+ // home/away creates two legs, calendar lists both, draws allowed, different actors required.
+ await lab.as(BOT(21));let twice=await create('homeaway','戰鬥陀螺',3);d=await accept(twice,3);assert.equal(d.games.length,6);assert.equal(d.games[3].leg,2);
+ for(let i=1;i<=6;i++)d=await score(twice,i,i%2?4:0,i%2?0:4,d.revision);assert.equal(d.winner,'draw');
+ await lab.as(OWNER);await lab.rpc('fh_dojo_battle_confirm',[twice,'home',d.revision]);d=await detail(twice);await assert.rejects(lab.rpc('fh_dojo_battle_confirm',[twice,'away',d.revision]),/另一位/);
+ await lab.as(BOT(22));await lab.rpc('fh_dojo_battle_confirm',[twice,'away',d.revision]);assert.equal((await detail(twice)).status,'finished');
+ await lab.as(null);const cal=await lab.rpc('fh_dojo_calendar',[home,'2027-01-01T00:00:00Z','2027-02-01T00:00:00Z']);assert.equal(cal.filter(x=>x.battle_id===twice).length,2);
+ growth=await lab.rpc('fh_dojo_growth_card',[home]);assert.equal(growth.stats['戰鬥陀螺'].battle_draws,1);assert.equal(growth.stats['戰鬥陀螺'].battle_points,130);
+ await lab.as(BOT(21));await assert.rejects(q("update public.fh_dojo_growth_rules set win_xp=999 where sport='戰鬥陀螺' returning sport").then(x=>{if(!x.length)throw Error('RLS')}));
+ await lab.as(OWNER);await q("update public.fh_dojo_growth_rules set battle_win_xp=200 where sport='PLAKORO寶可骰'");
+ growth=await lab.rpc('fh_dojo_growth_card',[home]);assert.equal(growth.stats['PLAKORO寶可骰'].xp,200);
+ // Council-approved 4-dojo single elimination: confirmed winners feed correct slots and produce champion.
+ await lab.bots(30);await root();
+ const fourth=(await q("insert into public.stores(name,region) values('第四道館','測試') returning id"))[0].id;
+ const thirdPlayers=[BOT(25),BOT(26),BOT(27)],fourthPlayers=[BOT(28),BOT(29),BOT(30)];
+ for(const [sid,players] of [[unrelated,thirdPlayers],[fourth,fourthPlayers]])for(const pid of players)await q('insert into public.fh_dojo_memberships(store_id,player_id) values($1,$2)',[sid,pid]);
+ await lab.as(OWNER);for(const pid of [...thirdPlayers,...fourthPlayers])await lab.rpc('fh_dojo_office_set',[thirdPlayers.includes(pid)?unrelated:fourth,pid,'member',true,true]);
+ const cupArgs=['聯合賽','戰鬥陀螺','fixed',3,4,'2027-01-02T00:00:00Z',[home,away,unrelated,fourth]];
+ await lab.as(BOT(21));await assert.rejects(lab.rpc('fh_dojo_cup_create',cupArgs));
+ await lab.as(OWNER);const cup=await lab.rpc('fh_dojo_cup_create',cupArgs);
+ let bracket=await lab.rpc('fh_dojo_cup_detail',[cup]);assert.equal(bracket.nodes.length,3);
+ await assert.rejects(lab.rpc('fh_set_dojo_active',[home,false,'測試道館','測試移除']),/聯合淘汰賽/);
+ const node1=bracket.nodes[0].id,node2=bracket.nodes[1].id,final=bracket.nodes[2].id;
+ await lab.as(BOT(21));await assert.rejects(lab.rpc('fh_dojo_cup_open',[final,'2027-01-03T00:00:00Z',h.slice(0,3)]));
+ const cb1=await lab.rpc('fh_dojo_cup_open',[node1,'2027-01-03T00:00:00Z',h.slice(0,3)]);
+ await lab.as(BOT(22));await lab.rpc('fh_dojo_battle_accept',[cb1,w.slice(0,3),0]);d=await detail(cb1);
+ for(let i=1;i<=3;i++)d=await score(cb1,i,4,0,d.revision);
+ bracket=await lab.rpc('fh_dojo_cup_detail',[cup]);assert.equal(bracket.nodes[2].home_id,null);
+ await confirm(cb1);bracket=await lab.rpc('fh_dojo_cup_detail',[cup]);assert.equal(bracket.nodes[2].home_id,home);
+ await lab.as(BOT(24));const cb2=await lab.rpc('fh_dojo_cup_open',[node2,'2027-01-03T00:00:00Z',thirdPlayers]);
+ await lab.as(OWNER);await lab.rpc('fh_dojo_battle_accept',[cb2,fourthPlayers,0]);d=await detail(cb2);
+ for(let i=1;i<=3;i++){await lab.rpc('fh_dojo_battle_score',[cb2,i,4,0,d.revision]);d=await detail(cb2)}
+ await lab.as(BOT(24));await lab.rpc('fh_dojo_battle_confirm',[cb2,'home',d.revision]);d=await detail(cb2);await lab.as(OWNER);await lab.rpc('fh_dojo_battle_confirm',[cb2,'away',d.revision]);bracket=await lab.rpc('fh_dojo_cup_detail',[cup]);assert.equal(bracket.nodes[2].away_id,unrelated);
+ await lab.as(BOT(21));const cb3=await lab.rpc('fh_dojo_cup_open',[final,'2027-01-04T00:00:00Z',h.slice(0,3)]);
+ await lab.as(BOT(24));await lab.rpc('fh_dojo_battle_accept',[cb3,thirdPlayers,0]);d=await detail(cb3);
+ for(let i=1;i<=3;i++)d=await score(cb3,i,4,1,d.revision);
+ await lab.as(BOT(21));await lab.rpc('fh_dojo_battle_confirm',[cb3,'home',d.revision]);d=await detail(cb3);await lab.as(BOT(24));await lab.rpc('fh_dojo_battle_confirm',[cb3,'away',d.revision]);
+ bracket=await lab.rpc('fh_dojo_cup_detail',[cup]);assert.equal(bracket.status,'finished');assert.equal(bracket.champion_id,home);
+ // Cup remains accessible to visitors, and archived dojo purge later removes its cup tree, not unrelated completed fixtures.
+ await lab.as(null);assert.equal((await lab.rpc('fh_dojo_cup_detail',[cup])).nodes.length,3);
+ // 10-person challenge can be cancelled before acceptance; no XP, archived store hidden and purge counts linked history.
+ await lab.as(BOT(21));let pending=await create('fixed','戰鬥陀螺',10);d=await detail(pending);assert.equal(d.roster.length,10);
+ await lab.rpc('fh_dojo_battle_cancel',[pending,d.revision,'取消測試']);
+ await lab.as(OWNER);await lab.rpc('fh_set_dojo_active',[home,false,'測試道館','測試移除']);assert.equal(await lab.rpc('fh_dojo_public',[home]),null);
+ let preview=await lab.rpc('fh_dojo_purge_preview',[home]);assert.equal(preview.dojo_battles,7);assert.equal(preview.dojo_cups,1);assert.equal(preview.dojo_activities,1);await lab.rpc('fh_purge_dojo',[home,'測試道館',home.slice(-8),'測試清除']);
+ await root();assert.equal(await count('select count(*) n from public.fh_dojo_battles'),1);assert.equal(await count('select count(*) n from public.fh_dojo_cups'),0);assert.equal(await count('select count(*) n from public.fh_dojo_activities'),0);assert.equal(await count('select count(*) n from public.stores where id=$1',[away]),1);assert.equal(await count('select count(*) n from public.profiles where id=$1',[h[0]]),1);
+ console.log('V2.35–V2.38：重複 migration、職位與代表、跨館權限、活動及公開資料、四種實體賽制、聯合淘汰賽自動晉級、雙方確認與異議、分項 XP 與徽章、歸檔與永久清除保護通過');
+}catch(e){console.error(e.message,e.code,e.position,e.where);process.exitCode=1}finally{await db.close()}

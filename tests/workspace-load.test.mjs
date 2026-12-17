@@ -22,15 +22,46 @@ test('整組讀取遇到連線故障有上限，取消後不再發出剩餘的�
  const {loadWorkspaceTables}=await import('../lib/workspace-load.mjs');const calls=[];const db={from(name){calls.push(name);return {select(){return this},order(){return this},range(){return this},abortSignal(){return new Promise(()=>{})}}}};
  const out=await loadWorkspaceTables(db,{identity:'guest',budget:15});assert.equal(calls.length,2);assert.ok(out.stores.error);assert.ok(out.events.error);assert.match(out.profiles.error.message,/逾時/);assert.equal(out.staff.error,null);
 });
-test('背景頁面暫停輪詢，回到頁面更新，Realtime 事件合併',async()=>{
- const {startRefreshLoop}=await import('../lib/workspace-load.mjs');let calls=0,listener;const doc={hidden:true,addEventListener(n,fn){listener=fn},removeEventListener(){listener=null}};
- const loop=startRefreshLoop(async()=>{calls++;await wait(8);return true},{documentRef:doc,interval:100,maxDelay:200,debounce:5});
- try{await wait(15);assert.equal(calls,0);doc.hidden=false;listener();loop.request();loop.request();await wait(7);assert.equal(calls,1);for(let i=0;i<10;i++)loop.request();await wait(22);assert.equal(calls,2);doc.hidden=true;listener();await wait(110);assert.equal(calls,2)}finally{loop.stop()}
+// 邏輯時間由測試控制；避免 Windows 高負載下短毫秒等待造成誤判。
+test('背景頁面暫停輪詢，回到頁面更新，Realtime 事件合併',async t=>{
+ const {startRefreshLoop}=await import('../lib/workspace-load.mjs');
+ t.mock.timers.enable({apis:['setTimeout','Date']});
+ let calls=0,listener,complete;
+ const doc={hidden:true,addEventListener(n,fn){listener=fn},removeEventListener(){listener=null}};
+ // Deferred load makes "request while running" independent from the OS scheduler.
+ const loop=startRefreshLoop(()=>{calls++;return new Promise(resolve=>{complete=resolve})},{documentRef:doc,interval:100,maxDelay:200,debounce:5});
+ try{
+  t.mock.timers.tick(150);assert.equal(calls,0);
+  doc.hidden=false;listener();loop.request();loop.request();
+  t.mock.timers.tick(4);assert.equal(calls,0);
+  t.mock.timers.tick(1);assert.equal(calls,1);
+  for(let i=0;i<10;i++)loop.request();
+  t.mock.timers.tick(15);assert.equal(calls,1);
+  complete(true);await Promise.resolve();
+  t.mock.timers.tick(4);assert.equal(calls,1);
+  t.mock.timers.tick(1);assert.equal(calls,2);
+  complete(true);await Promise.resolve();
+  doc.hidden=true;listener();t.mock.timers.tick(500);assert.equal(calls,2);
+  doc.hidden=false;listener();t.mock.timers.tick(5);assert.equal(calls,3);
+  complete(true);await Promise.resolve();
+ }finally{loop.stop()}
  assert.equal(listener,null);
+ t.mock.timers.tick(500);assert.equal(calls,3);
 });
-test('失敗後延長間隔，不讓 Realtime 提示跳過退避',async()=>{
- const {startRefreshLoop}=await import('../lib/workspace-load.mjs');let calls=0;const loop=startRefreshLoop(async()=>{calls++;return false},{documentRef:null,interval:25,maxDelay:100,debounce:1});
- try{await wait(8);loop.request();await wait(20);assert.equal(calls,1);await wait(35);assert.equal(calls,2)}finally{loop.stop()}
+test('失敗後延長間隔，不讓 Realtime 提示跳過退避',async t=>{
+ const {startRefreshLoop}=await import('../lib/workspace-load.mjs');
+ t.mock.timers.enable({apis:['setTimeout','Date']});
+ let calls=0;const loop=startRefreshLoop(()=>{calls++;return false},{documentRef:null,interval:25,maxDelay:100,debounce:1});
+ try{
+  await Promise.resolve();assert.equal(calls,1);
+  t.mock.timers.tick(8);loop.request();
+  t.mock.timers.tick(41);assert.equal(calls,1);
+  t.mock.timers.tick(1);assert.equal(calls,2);
+  await Promise.resolve();loop.request();
+  t.mock.timers.tick(99);assert.equal(calls,2);
+  t.mock.timers.tick(1);assert.equal(calls,3);
+  await Promise.resolve();
+ }finally{loop.stop()}
 });
 test('工作區整體 HTTP 同時最多四個請求，排隊時取消不會發送',async()=>{
  const {makeTimedFetch}=await import('../lib/workspace-load.mjs');let active=0,max=0;const sent=[];

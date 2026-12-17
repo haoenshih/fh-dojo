@@ -26,7 +26,7 @@ test('平台管理員與道館工作台分離，只有 owner 可進入平台管�
 test('裁判僅有總覽及裁判，不能進入建立賽事或道館設定',()=>{
  const a=access(role('referee'));
  assert.equal(portalAllowed('dojo',a),true);
- assert.deepEqual(tabs('dojo',a),['dojoHome','referee','duelReview','scoreReview','cardLookup']);
+ assert.deepEqual(tabs('dojo',a),['dojoHome','referee','duelReview','scoreReview','cardLookup','dojoLeagueDesk']);
  for(const t of ['staff','createEvent','eventOps','storeSettings','dojoGloryManage','dojoAnnouncements'])assert.equal(portalTab('dojo',t,a),'dojoHome');
 });
 test('混合職務依功能切換授權道館範圍',()=>{
