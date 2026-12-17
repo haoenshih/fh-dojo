@@ -12,7 +12,7 @@ const events=[
 ];
 const m=(event_id,a,b,winner,status='done')=>({event_id,a,b,winner,status,score_a:winner===a?4:2,score_b:winner===b?4:2});
 const data={events,matches:[m('1','p1','p2','p1'),m('2','p1','p2','p2'),m('3','p1','p2','p1'),m('2','p1','p2','p1','pending'),m('2','p1',null,'p1'),m('4','p1','p2','p1'),m('6','p1','p2','p2')],event_teams:[{event_id:'4',captain_id:'p1',team_id:'t1'},{event_id:'4',captain_id:'p2',team_id:'t2'},{event_id:'6',captain_id:'p1',team_id:'t1'},{event_id:'6',captain_id:'p2',team_id:'t2'}]};
-test('分類包括預設及自訂項目、舊資料預設陀螺',()=>{assert.equal(categories(events).length,5);assert.equal(filterEvents(events,{sport:'戰鬥陀螺'}).length,2);assert.equal(categoryInfo('toString').label,'CUSTOM')});
+test('分類包括預設及自訂項目、舊資料預設陀螺',()=>{assert.equal(categories(events).length,6);assert.equal(filterEvents(events,{sport:'戰鬥陀螺'}).length,2);assert.equal(categoryInfo('toString').label,'CUSTOM')});
 test('賽事分類同時依項目、店家、狀態、模式及搜尋篩選',()=>{assert.deepEqual(filterEvents(events,{sport:'寶可夢卡牌',store:'a',mode:'individual',status:'finished',search:'tcg'}).map(e=>e.id),['2']);assert.equal(categorySummary(filterEvents(events,{sport:'寶可夢卡牌'})).total,3)});
 test('各項目排行完全獨立，排除待計分及輪空',()=>{assert.equal(sportRanking(data,'戰鬥陀螺','a','individual')[0].id,'p1');const r=sportRanking(data,'寶可夢卡牌','a','individual');assert.equal(r[0].id,'p2');assert.equal(r[0].points,3);assert.equal(sportRanking(data,'all','all','individual').length,0)});
 test('店家篩選及團體以戰隊識別碼排行',()=>{assert.equal(sportRanking(data,'寶可夢卡牌','b','individual')[0].id,'p1');assert.equal(sportRanking(data,'寶可夢卡牌','a','team')[0].id,'t1');assert.equal(sportRanking(data,'戰鬥陀螺','a','team')[0].id,'t2')});
