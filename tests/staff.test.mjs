@@ -10,3 +10,11 @@ test('裁判僅列出所屬道館進行中的賽事',()=>{assert.deepEqual(staff
 test('場地工作台僅顯示各台第一個待計分場次',()=>{const ms=[{id:'3',station:1,round:2,position:1,status:'pending'},{id:'1',station:1,round:1,position:1,status:'pending'},{id:'2',station:2,round:1,position:2,status:'pending'},{id:'4',station:3,round:1,position:3,status:'done'}];assert.deepEqual(currentByStation(ms).map(m=>m.id),['1','2']);assert.deepEqual(currentByStation(ms,'2').map(m=>m.id),['2'])});
 test('道館統計不混入別店或已完成場次',()=>{assert.deepEqual(storeMetrics({events,entries:[{event_id:'e1'},{event_id:'e3'}],matches:[{event_id:'e1',status:'pending'},{event_id:'e3',status:'pending'},{event_id:'e1',status:'done'}],heats:[]},'a'),{open:1,running:1,entries:1,pending:1})});
 test('店家管理員只可變更自己的裁判，不可變更管理員或自己',()=>{const m=staffAccess(rows,'m');assert.equal(mayChangeAssignment(m,'a',rows[3],'m'),true);assert.equal(mayChangeAssignment(m,'a',rows[1],'m'),false);assert.equal(mayChangeAssignment(m,'b',rows[4],'m'),false);assert.equal(mayChangeAssignment(staffAccess(rows,'o'),'b',rows[4],'o'),true)});
+test('移除道館不在營運列表，僅平台管理員可於道館管理查看封存',()=>{
+ const storeRows=[{id:'a',active:true},{id:'b',active:false}];
+ const owner=staffAccess([{user_id:'o',role:'owner'}],'o');
+ const manager=staffAccess([{user_id:'m',role:'manager',store_id:'b'}],'m');
+ assert.deepEqual(scopedStores(storeRows,owner,'admin').map(s=>s.id),['a']);
+ assert.deepEqual(scopedStores(storeRows,owner,'admin',true).map(s=>s.id),['a','b']);
+ assert.deepEqual(scopedStores(storeRows,manager,'admin',true),[]);
+});
