@@ -1,1 +1,17 @@
 .dojo-glory-card .dojo-cover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;gap:16px;padding:24px;min-height:150px;background:linear-gradient(120deg,#194f82,#7b3577,#bd472d);color:#fff;border:3px solid #111;text-shadow:1px 2px #121629}.dojo-cover-img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-1;filter:brightness(.65)}.dojo-emblem,.dojo-mini,.dojo-badge{display:inline-grid;place-items:center;object-fit:contain;background:linear-gradient(145deg,#ffcd6c,#aa68fb);color:#25203a;border:3px solid #432c62;box-shadow:2px 2px #171425;flex:none}.dojo-emblem{width:86px;height:86px;font-size:48px}.dojo-mini{width:32px;height:32px;font-size:20px}.dojo-badge{width:60px;height:60px;font-size:38px;animation:dojo-shimmer 3s ease-in-out infinite}.dojo-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0}.dojo-stat{display:grid;gap:10px;padding:16px;border:2px solid #8473b6;background:color-mix(in srgb,var(--panel,#20263a) 90%,#7544c0);border-radius:8px}.dojo-stat:nth-child(even){border-color:#e78a66}.dojo-stat progress{width:100%;accent-color:#ffb751}.dojo-rank-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:6px 0}.dojo-rank-row span:nth-last-child(2){flex:1}.dojo-badges{display:flex;gap:16px;flex-wrap:wrap}.dojo-badges>div{display:grid;justify-items:center;gap:6px}.dojo-affiliation{display:inline-flex;gap:8px;align-items:center;color:inherit;text-decoration:underline}.dojo-glory-card a{color:inherit}@keyframes dojo-shimmer{50%{filter:brightness(1.2);transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){.dojo-badge{animation:none}}
+
+/* V2.34.1: explicit image stacking and visible current/pending artwork. */
+.dojo-glory-card .dojo-cover{min-height:clamp(155px,24vw,260px)}
+.dojo-glory-card .dojo-cover .dojo-cover-img{z-index:0;display:block;filter:brightness(.68);pointer-events:none}
+.dojo-glory-card .dojo-cover>.dojo-emblem,.dojo-glory-card .dojo-cover>div{position:relative;z-index:1}
+.dojo-glory-card .dojo-cover .dojo-emblem{object-fit:contain}
+.dojo-art-editor{display:grid;gap:10px;min-width:0;border:1px solid #9584bd;background:#2e314f;padding:12px}
+.dojo-art-preview{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:128px;border:1px solid #827aa9;background:#21243e}
+.dojo-art-preview.cover{aspect-ratio:16/7}.dojo-art-preview.logo{height:128px}
+.dojo-art-preview img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+.dojo-art-preview.cover img{object-fit:cover}.dojo-art-preview.logo img{max-width:128px}
+.dojo-art-preview span{font-size:14px;color:#d7c9f4;margin:8px;text-align:center}
+.dojo-art-editor input[type=file]{width:100%;min-width:0}
+.dojo-art-editor small{overflow-wrap:anywhere;color:#e6d7ef}
+.dojo-profile-editor .muted{margin-top:10px}
+.dojo-save-success{color:#b2f2be;padding:12px;border:1px solid #7ebc95;background:#293f38}

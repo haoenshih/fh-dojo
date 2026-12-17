@@ -1,0 +1,32 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+import {TestLab,BOT,OWNER} from '../lib/test-lab-engine.mjs';
+const db=new PGlite(),lab=new TestLab(db);
+const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql','upgrade-v229.sql'];
+const sql=f=>fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8');
+try{
+ await db.exec('create role service_role');
+ await lab.init([...files,'upgrade-v230.sql','upgrade-v231.sql','upgrade-v232.sql','upgrade-v233.sql','upgrade-v234.sql'].map(sql).join('\n'));
+ const store='00000000-0000-4000-8000-000000000002',logo=store+'/00000000-0000-4000-8000-000000000010.png',cover=store+'/00000000-0000-4000-8000-000000000011.jpg';
+ await lab.as(OWNER);await lab.rpc('fh_dojo_save_profile',[store,'原本介紹',null,null]);
+ await db.exec('reset role');await db.exec("update storage.buckets set public=false,allowed_mime_types=array['image/png'] where id='fh-dojo-art'");
+ await db.exec(sql('upgrade-v2341.sql'));await db.exec(sql('upgrade-v2341.sql'));
+ await lab.as(OWNER);const initial=await lab.rpc('fh_dojo_art_status',[store]);assert.equal(initial.description,'原本介紹');assert.equal(initial.bucket_public,true);
+ await assert.rejects(lab.rpc('fh_dojo_save_profile',[store,'未上傳',logo,cover]),/尚未完成上傳/);
+ await lab.rows("insert into storage.objects(bucket_id,name) values('fh-dojo-art',$1),('fh-dojo-art',$2)",[logo,cover]);
+ await lab.rpc('fh_dojo_save_profile',[store,'已更新',logo,cover]);
+ let status=await lab.rpc('fh_dojo_art_status',[store]);assert.equal(status.logo_exists,true);assert.equal(status.cover_exists,true);assert.equal(status.cover_path,cover);
+ const card=await lab.rpc('fh_dojo_card',[store]);assert.equal(card.logo_path,logo);assert.equal(card.cover_path,cover);assert.equal(card.description,'已更新');
+ await lab.bots(2);await db.exec('reset role');
+ await lab.rows("insert into public.staff(user_id,store_id,role) values($1,$2,'manager')",[BOT(2),store]);
+ const other=(await lab.rows("insert into public.stores(name,region) values('別館','測試') returning id"))[0].id;
+ const ownFile=store+'/00000000-0000-4000-8000-000000000012.png';
+ await lab.as(BOT(2));await lab.rows("insert into storage.objects(bucket_id,name) values('fh-dojo-art',$1)",[ownFile]);
+ await assert.rejects(lab.rows("insert into storage.objects(bucket_id,name) values('fh-dojo-art',$1)",[other+'/00000000-0000-4000-8000-000000000013.png']));
+ await assert.rejects(lab.rows("insert into storage.objects(bucket_id,name) values('fh-dojo-art','badges/00000000-0000-4000-8000-000000000013.png')"));
+ await assert.rejects(lab.rpc('fh_dojo_art_status',[other]));
+ await lab.as(BOT(1));await assert.rejects(lab.rpc('fh_dojo_art_status',[store]));await assert.rejects(lab.rpc('fh_dojo_save_profile',[store,'越權',null,null]));await assert.rejects(lab.rows("insert into storage.objects(bucket_id,name) values('fh-dojo-art',$1)",[store+'/00000000-0000-4000-8000-000000000012.png']));
+ await lab.as(null);const guest=await lab.rpc('fh_dojo_card',[store]);assert.equal(guest.cover_path,cover);await assert.rejects(lab.rpc('fh_dojo_art_status',[store]));
+ await lab.as(OWNER);await lab.rpc('fh_dojo_save_profile',[store,'保留封面',null,cover]);status=await lab.rpc('fh_dojo_art_status',[store]);assert.equal(status.logo_path,null);assert.equal(status.cover_path,cover);
+ await db.exec('reset role');assert.equal((await lab.rows("select count(*)::int n from storage.objects where bucket_id='fh-dojo-art'"))[0].n,3);
+ console.log('V2.34.1：圖片空間設定修復、舊資料保留、實際物件存在驗證、越權阻擋、訪客公開讀取及移除不刪檔通過');
+}finally{await db.close()}
