@@ -1,0 +1,24 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';import {emptySkill,emptyEffect} from '../lib/duel-catalog.mjs';
+const db=new PGlite();
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;create publication supabase_realtime;
+create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant insert,select on storage.objects to authenticated,anon;`);
+for(const f of ['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v26.sql'])await db.exec(fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8'));
+const [o,r,a,st]=Array.from({length:4},(_,i)=>'00000000-0000-0000-0000-0000000000'+String(i+1).padStart(2,'0'));
+await db.exec(`insert into auth.users values ('${o}','{}'),('${r}','{}'),('${a}','{}');insert into public.stores(id,name,region) values('${st}','舊店家','北部');insert into public.staff(user_id,role,store_id) values('${o}','owner',null),('${r}','manager','${st}');`);
+const as=async id=>db.exec(`reset role;select set_config('request.jwt.claim.sub','${id||''}',false);set role ${id?'authenticated':'anon'};`);
+const run=(sql,p=[])=>db.query(sql,p);
+const skills=Array.from({length:7},(_,i)=>({...emptySkill(),name:'測試'+i}));
+const add=(code,status,ss=skills)=>run('insert into public.duel_characters(code,name,max_hp,status,skills) values($1,$2,100,$3,$4::jsonb) returning id,revision',[code,'同名角色',status,JSON.stringify(ss)]);
+await as(o);
+const id=(await add('A','active')).rows[0].id;
+await add('B','draft',[]);await add('C','banned');await add('D','disabled');
+await assert.rejects(add('E','active',[]));await assert.rejects(add('A','draft',[]));
+const malformed=structuredClone(skills);malformed[0].extra_effects=[emptyEffect()];await assert.rejects(add('E','active',malformed));malformed[0].dice_condition='實體成功';await add('E','active',malformed);
+malformed[0].damage=-1;await assert.rejects(add('F','draft',malformed));
+assert.equal((await run('update public.duel_characters set max_hp=110 where id=$1 and revision=1 returning revision',[id])).rows[0].revision,2);
+assert.equal((await run('update public.duel_characters set max_hp=120 where id=$1 and revision=1 returning revision',[id])).rows.length,0);
+await assert.rejects(run('delete from public.duel_characters where id=$1',[id]));
+await run("insert into storage.objects values('fh-duel-art','00000000-0000-0000-0000-000000000001.png')");
+await assert.rejects(run("insert into storage.objects values('fh-duel-art','bad.svg')"));
+for(const u of [a,r,null]){await as(u);assert.deepEqual((await run('select code from public.duel_characters order by code')).rows.map(x=>x.code),['A','C','E']);await assert.rejects(add('F','draft',[]));if(u)assert.equal((await run('update public.duel_characters set max_hp=1 where id=$1 returning id',[id])).rows.length,0);await assert.rejects(run("insert into storage.objects values('fh-duel-art','00000000-0000-0000-0000-000000000002.png')"))}
+await db.exec('reset role');assert.equal((await run('select count(*)::int as n from public.stores')).rows[0].n,1);assert.equal((await run('select max_hp from public.duel_characters where id=$1',[id])).rows[0].max_hp,110);console.log('V2.6 角色權限、草稿可見性、技能驗證、版本衝突、圖片上傳政策、舊資料保留測試通過（Storage SQL 模擬）');await db.close();

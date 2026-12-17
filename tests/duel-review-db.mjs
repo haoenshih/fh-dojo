@@ -1,0 +1,65 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';import {emptySkill} from '../lib/duel-catalog.mjs';
+const db=new PGlite();
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;create publication supabase_realtime;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant insert,select on storage.objects to authenticated,anon;`);
+for(const f of ['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql'])await db.exec(fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8'));
+const [o,a,b,c]=Array.from({length:4},(_,i)=>'00000000-0000-0000-0000-0000000000'+String(i+1).padStart(2,'0'));
+await db.exec(`insert into auth.users values ('${o}','{}'),('${a}','{}'),('${b}','{}'),('${c}','{}');insert into public.staff(user_id,role,store_id) values('${o}','owner',null);`);
+const as=async id=>db.exec(`reset role;select set_config('request.jwt.claim.sub','${id||''}',false);set role ${id?'authenticated':'anon'};`);
+const run=(sql,p=[])=>db.query(sql,p);
+const rpc=async(n,p=[])=>{const r=await run('select public.'+n+'('+p.map((_,i)=>'$'+(i+1)).join(',')+') as val',p);return r.rows[0].val};
+await as(o);const chars=[];
+for(const code of ['A','B','C']){const skills=Array.from({length:7},(_,i)=>({...emptySkill(),name:'技能'+i,damage:[20,10,150,0][i%4]})); 
+const fx=(type,target,amount,duration=0,condition='')=>({type,target,amount,duration,condition});
+skills[0].base_effects=[fx('shield','self',10,1),fx('heal','self',7,0,'確認')];skills[0].extra_effects=[fx('damage','opponent',15)];skills[0].dice_condition='實體骰子成功';
+skills[1].base_effects=[fx('ongoing_damage','opponent',5,2),fx('lock_swap','opponent',0,1)];
+skills[3].base_effects=[fx('custom','self',0)];chars.push((await run("insert into public.duel_characters(code,name,max_hp,status,skills) values($1,$2,100,'active',$3::jsonb) returning *",[code,'角色 '+code,JSON.stringify(skills)])).rows[0])}
+const slots=chars.map(c=>({character_id:c.id,character_revision:c.revision,skill_ids:c.skills.slice(0,4).map(s=>s.id)}));
+const lineup=async name=>(await run('insert into public.duel_lineups(name,slots,starter) values($1,$2::jsonb,0) returning *',[name,JSON.stringify(slots)])).rows[0];
+await as(a);const la=await lineup('A');await as(b);const lb=await lineup('B');
+async function room(){await as(a);const id=await rpc('duel_create_room'),code=(await rpc('duel_room_state',[id])).code;await as(b);await rpc('duel_join_room',[code]);await rpc('duel_lock_roster',[id,lb.id,lb.revision]);await as(a);await rpc('duel_lock_roster',[id,la.id,la.revision]);return id}
+const previous=await room();await rpc('duel_claim_first',[previous]);await db.exec('reset role');const migration=fs.readFileSync(new URL('../supabase/upgrade-v29.sql',import.meta.url),'utf8');await db.exec(migration);await db.exec(migration);
+await as(a);let old=(await rpc('duel_room_state',[previous])).battle;assert.equal(old.current_player,a);assert.deepEqual(old.state_a.hp,[100,100,100]);
+
+await db.exec('reset role');const effectMigration=fs.readFileSync(new URL('../supabase/upgrade-v210.sql',import.meta.url),'utf8');await db.exec(effectMigration);await db.exec(effectMigration);
+await as(a);assert.equal((await rpc('duel_room_state',[previous])).battle.engine_version,1);const sk=(char,i)=>chars[char].skills[i].id;
+await rpc('duel_battle_act',[previous,1,'attack',sk(0,0),true,null]);assert.equal((await rpc('duel_room_state',[previous])).battle.state_b.hp[0],80);
+
+await db.exec('reset role');
+const d='00000000-0000-0000-0000-000000000005',s1='10000000-0000-0000-0000-000000000001',s2='10000000-0000-0000-0000-000000000002';
+await db.exec(`insert into auth.users values ('${d}','{}');insert into public.stores(id,name,region) values ('${s1}','店一','台北'),('${s2}','店二','台北');insert into public.staff(user_id,store_id,role) values ('${c}','${s1}','referee'),('${d}','${s2}','referee'),('${a}','${s1}','referee');`);
+const m=fs.readFileSync(new URL('../supabase/upgrade-v211.sql',import.meta.url),'utf8');await db.exec(m);await db.exec(m);
+await as(a);assert.equal((await rpc('duel_room_state',[previous])).battle.state_b.hp[0],80);
+await rpc('duel_review_consent',[previous,s1,'request']);await as(b);await rpc('duel_review_consent',[previous,s1,'accept']);
+await as(c);await rpc('duel_review_act',[previous,2,'pause','確認舊房間']);
+await assert.rejects(rpc('duel_review_act',[previous,3,'undo','不能撤銷舊紀錄']),/升級前/);
+await as(b);await assert.rejects(rpc('duel_battle_act',[previous,3,'attack',sk(0,1),true,null]),/暫停/);
+await as(c);await rpc('duel_review_act',[previous,3,'resume','舊房間繼續']);
+await as(b);await rpc('duel_battle_act',[previous,4,'attack',sk(0,1),true,null]);
+const id=await room();await rpc('duel_claim_first',[id]);
+const state=()=>rpc('duel_room_state',[id]);
+const consent=(store,action)=>rpc('duel_review_consent',[id,store,action]);
+const judge=(rev,action,reason='實體判定修正')=>rpc('duel_review_act',[id,rev,action,reason]);
+const act=(rev,action,skill=null,ok=null,slot=null,dice=null,choices={})=>rpc('duel_battle_effect_act',[id,rev,action,skill,ok,slot,dice,JSON.stringify(choices)]);
+await consent(s1,'request');await assert.rejects(consent(s1,'accept'));await as(c);assert.equal((await rpc('duel_review_rooms',[s1])).some(r=>r.id===id),false);await assert.rejects(state());
+await as(b);await assert.rejects(consent(s2,'accept'));await consent(s1,'cancel');await consent(s2,'request');await as(a);await consent(s2,'cancel');await consent(s1,'request');await as(b);await consent(s1,'accept');await assert.rejects(consent(s2,'request'));
+await as(d);await assert.rejects(state());await assert.rejects(judge(1,'pause'));await assert.rejects(rpc('duel_review_rooms',[s1]));
+await as(a);await assert.rejects(judge(1,'pause'));assert.equal((await rpc('duel_review_rooms',[s1])).some(r=>r.id===id),false);
+const original=(await state()).battle;
+await act(1,'attack',sk(0,0),true,null,true,{'base_effects:1':{apply:false}});
+let after=(await state()).battle;assert.equal(after.state_b.hp[0],65);assert.equal(after.state_a.effects[0].amount,10);assert.equal(after.state_a.blocked,sk(0,0));
+await as(c);assert.equal((await rpc('duel_review_rooms',[s1])).some(r=>r.id===id),true);
+await assert.rejects(judge(2,'undo'));await assert.rejects(judge(2,'pause',' '));await assert.rejects(judge(1,'pause'));await judge(2,'pause');
+await as(b);await assert.rejects(act(3,'attack',sk(0,0),false),/暫停/);await assert.rejects(rpc('duel_close_room',[id]),/暫停/);
+await as(c);await assert.rejects(run('select * from public.duel_review_snapshots'));await assert.rejects(run('select * from public.duel_review_audit'));await assert.rejects(rpc('duel_battle_effect_act_v210',[id,3,'attack',sk(0,0),false,null,null,'{}']));
+await judge(3,'undo');let restored=await state();assert.deepEqual(restored.battle.state_a,original.state_a);assert.deepEqual(restored.battle.state_b,original.state_b);assert.equal(restored.battle.current_player,original.current_player);assert.equal(restored.battle.turn_number,original.turn_number);assert.equal(restored.battle.revision,4);assert.equal(restored.battle.referee_paused,true);assert.equal(restored.recent_actions[0].undone,true);assert.equal(restored.review_audit[0].target_revision,2);assert.equal(restored.review_undoable,false);await assert.rejects(judge(4,'undo'));
+await judge(4,'resume');await as(a);await assert.rejects(act(4,'attack',sk(0,1),true));await act(5,'attack',sk(0,1),true);await as(c);await judge(6,'pause');await judge(7,'undo');await judge(8,'resume');
+await db.exec('reset role');await run('delete from public.staff where user_id=$1 and store_id=$2',[c,s1]);await as(c);await assert.rejects(state());await assert.rejects(judge(9,'pause'));await as(o);await judge(9,'pause','平台協助');await judge(10,'resume','恢復');
+await db.exec('reset role');await db.exec(m);await as(a);assert.equal((await state()).battle.revision,11);assert.equal((await state()).review_audit.length,8);
+await rpc('duel_close_room',[id]);await as(o);await assert.rejects(judge(12,'pause'));
+// Finished result can be corrected without overwriting the original win.
+await as(a);const finalRoom=await room();await rpc('duel_claim_first',[finalRoom]);await rpc('duel_review_consent',[finalRoom,s1,'request']);await as(b);await rpc('duel_review_consent',[finalRoom,s1,'accept']);
+await db.exec('reset role');await run("update public.duel_battles set state_b=jsonb_set(state_b,'{hp}','[1,0,0]') where room_id=$1",[finalRoom]);
+await as(a);await rpc('duel_battle_effect_act',[finalRoom,1,'attack',sk(0,2),true,null,null,'{}']);assert.equal((await rpc('duel_room_state',[finalRoom])).battle.winner,a);
+await as(o);await rpc('duel_review_act',[finalRoom,2,'pause','完賽誤判']);await rpc('duel_review_act',[finalRoom,3,'undo','應未擊中']);const reopened=await rpc('duel_room_state',[finalRoom]);assert.equal(reopened.battle.phase,'action');assert.equal(reopened.battle.winner,null);assert.deepEqual(reopened.battle.state_b.hp,[1,0,0]);assert.equal(reopened.battle.current_player,a);assert.equal(reopened.battle.referee_paused,true);await rpc('duel_review_act',[finalRoom,4,'resume','重新判定']);
+await as(null);await assert.rejects(state());await assert.rejects(judge(12,'pause'));
+console.log('V2.11：雙方授權、跨店隔離、禁止自己裁判、暫停鎖定新舊 RPC、修正完整 HP/冷卻/效果/回合、保留原紀錄、防重複撤銷及撤權測試通過');await db.close();
