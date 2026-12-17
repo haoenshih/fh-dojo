@@ -6,6 +6,8 @@ import {FORMATS,STATES} from '../../lib/tournament.mjs';
 import {SCREEN_VIEWS,parseScreenParams,screenHref,screenModel,screenName,screenCompetitors,screenFreshness,scoreUnit} from '../../lib/projection.mjs';
 import HeatTree from '../heat-tree.jsx';
 import MatchTree from '../match-tree.jsx';
+import {CallSound} from '../venue.jsx';
+import {stationState,bibLabel} from '../../lib/venue.mjs';
 import {DrawReveal,Podium} from '../draw-center.jsx';
 import {validDraw,eligible} from '../../lib/draw.mjs';
 import {loadScreenDirectory,loadScreenEvent} from '../../lib/projection-data.mjs';
@@ -27,16 +29,16 @@ const demoMultiData={...demoData,event:demoMulti,matches:[],heats:[
 ]};
 const displayTime=t=>t?new Date(t).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
 const eventTime=t=>t?new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
-const compactName=(data,row)=>screenCompetitors(data,row).map(r=>r.name).join('／');
+const compactName=(data,row)=>screenCompetitors(data,row).map(r=>{const n=data.entries?.find(e=>e.player_id===r.id)?.bib_no;return (n?bibLabel(n)+' ':'')+r.name}).join('／');
 function Empty({children}){return <div className="screen-empty">{children}</div>}
 function ScoreRows({data,row,multi,compact=false}){
  const people=screenCompetitors(data,row);
- return <div className={'screen-score-rows '+(multi?'multi ':'duel ')+(compact?'compact ':'' )+(people.length>8?'many':'')}>{people.map(p=><div key={p.id} className={'screen-player '+(p.winner?'screen-winner':'')}><span className="screen-player-name">{p.place!=null&&row.status==='done'&&<span className="screen-place">#{p.place} </span>}{p.name}{p.winner&&<small>{multi?'晉級':'勝出'}</small>}</span><strong>{p.score??'—'}</strong></div>)}</div>
+ return <div className={'screen-score-rows '+(multi?'multi ':'duel ')+(compact?'compact ':'' )+(people.length>8?'many':'')}>{people.map(p=><div key={p.id} className={'screen-player '+(p.winner?'screen-winner':'')}><span className="screen-player-name">{p.place!=null&&row.status==='done'&&<span className="screen-place">#{p.place} </span>}{data.entries?.find(e=>e.player_id===p.id)?.bib_no&&<small>{bibLabel(data.entries.find(e=>e.player_id===p.id).bib_no)} </small>}{p.name}{p.winner&&<small>{multi?'晉級':'勝出'}</small>}</span><strong>{p.score??'—'}</strong></div>)}</div>
 }
 function StationCard({data,station,multi,dense=false,onSelect}){
- const row=station.current||station.last;
+ const row=station.current||station.last;const v=stationState(station,data.calls||[]);
  return <article className={'screen-station '+(!station.current?'idle ':'')+(dense?'dense':'')}>
- <div className="screen-station-head"><div><span className="station-label">{station.station} 號台</span><span className={'screen-state '+(station.current?'active':'')}>{station.current?'目前場次':station.last?'上一場已完成':'等待安排'}</span></div>{onSelect&&<button className="screen-icon-button" aria-label={'放大 '+station.station+' 號台'} onClick={onSelect}>⤢</button>}</div>
+ <div className="screen-station-head"><div><span className="station-label">{station.station} 號台</span><span className={'venue-call-status '+v.state}>{v.label}</span></div>{onSelect&&<button className="screen-icon-button" aria-label={'放大 '+station.station+' 號台'} onClick={onSelect}>⤢</button>}</div>
  {row?<><div className="screen-match-meta"><span>第 {row.round} 輪 · {multi?'第 '+row.position+' 組':row.group_name||'第 '+row.position+' 場'}</span><span>{multi?'前 '+row.advance_count+' 名晉級':scoreUnit(data.event)}</span></div>
  <ScoreRows data={data} row={row} multi={multi}/>
  {station.current&&station.next?<div className="screen-next"><span>下一場</span><strong>{compactName(data,station.next)}</strong></div>:<div className="screen-next"><span>{station.current?'後續場次':data.event.status==='finished'?'賽事結束':'等待下一場安排'}</span>{station.current&&<strong>{Math.max(0,station.waiting-1)} 場</strong>}</div>}</>:<Empty>等待賽務安排場次</Empty>}
@@ -66,7 +68,7 @@ export default function ScreenPage(){
    timer=setInterval(refresh,8000);
    channel=db.channel('fh-public-screen-'+(eventId||'directory')+'-'+Math.random().toString(36).slice(2));
    if(eventId){
-    for(const table of ['matches','entries','heats','event_teams','fh_event_draws'])channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'event_id=eq.'+eventId},schedule);
+    for(const table of ['matches','entries','heats','event_teams','fh_event_draws','fh_station_calls'])channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'event_id=eq.'+eventId},schedule);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'events',filter:'id=eq.'+eventId},schedule);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'heat_entries'},payload=>{if(heatIds.has(payload.new?.heat_id)||heatIds.has(payload.old?.heat_id))schedule()});
    }else channel.on('postgres_changes',{event:'*',schema:'public',table:'events'},schedule);
@@ -86,6 +88,7 @@ export default function ScreenPage(){
  const directory=(!params.event&&data?.events?data.events:[]).filter(e=>(store==='all'||e.store_id===store)&&(!search.trim()||e.name.toLowerCase().includes(search.trim().toLowerCase())||sportOf(e).includes(search.trim()))).slice().sort((a,b)=>({running:0,open:1,finished:2}[a.status]??3)-({running:0,open:1,finished:2}[b.status]??3)||String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
  return <div className={'screen-app '+(hidden?'screen-controls-hidden':'')}>
  <div className="screen-top"><a className="screen-logo" href="/">FH <span>道館賽</span></a><div className="screen-heading"><span className="screen-kicker">{model?(data.store?.name||'道館')+' · '+sportOf(data.event):'FH DOJO LEAGUE'}</span><h1>{model?.event.name||'公開賽況投影'}</h1></div><div className="screen-connection"><span className={'screen-link-state '+fresh}>{connection}</span><span>更新 {displayTime(validSnap.last)}</span><strong>{displayTime(now)}</strong></div></div>
+ {model&&<div hidden={hidden} className="venue-sound-control"><CallSound calls={data.calls||[]} stations={model.stations}/></div>}
  {!hidden?<div className="screen-toolbar"><div className="screen-controls">{params.event&&<button className="secondary" onClick={()=>{setAuto(false);navigate({event:'',station:'all',view:'stations'})}}>← 選擇賽事</button>}{model&&<><div className="screen-view-tabs">{Object.entries(SCREEN_VIEWS).map(([v,label])=><button key={v} className={params.view===v?'selected':'secondary'} aria-pressed={params.view===v} onClick={()=>showView(v)}>{v==='bracket'?(model.multi?'晉級樹狀圖':'對戰路線圖'):label}</button>)}</div>{params.view==='stations'&&<><select aria-label="投影場地" value={actualStation} onChange={e=>changeStation(e.target.value)}><option value="all">全部場地</option>{model.stations.map(s=><option key={s.station} value={s.station}>{s.station} 號台</option>)}</select><button className="secondary" aria-pressed={auto} onClick={()=>{if(!auto&&actualStation==='all')navigate({station:'1'},true);setAuto(v=>!v)}}>{auto?'停止輪播':'場地輪播'}</button></>}</>}</div><div className="screen-controls"><button className="secondary" onClick={()=>reloadRef.current?.()}>重新整理</button><button className="secondary" onClick={copyLink}>複製投影連結</button><button onClick={toggleFullscreen}>{full?'退出全螢幕':'全螢幕'}</button><button className="secondary" onClick={()=>setHidden(true)}>隱藏控制列</button></div></div>:<button className="screen-show-controls secondary" onClick={()=>setHidden(false)}>顯示控制列</button>}
  {notice&&<div className="screen-notice" role="status">{notice}<button className="secondary" onClick={()=>{setNotice('');setShare('')}}>關閉</button></div>}{share&&<input className="screen-share" aria-label="投影連結" readOnly value={share} onFocus={e=>e.target.select()}/>}
  {!db&&<div className="screen-notice">未設定資料庫，以下為唯讀示範畫面。</div>}{validSnap.error&&<div className="screen-warning" role="alert">未能更新：{validSnap.error}。{data?'保留最後成功取得的畫面。':''}</div>}{fresh==='stale'&&<div className="screen-warning" role="alert">距離最後成功更新已超過 18 秒，請確認連線。</div>}
