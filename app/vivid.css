@@ -1,0 +1,81 @@
+/* FH arcade palette. Original retro emblems and vivid, accessible panel colors. */
+:root{--bg:#202345;--panel:#343459;--border:#746caa;--text:#fff6e8;--muted:#d9d4ee;--accent:#ffd86e;--blue:#80d7ff;--pixel-shadow:#15162f}
+body{background:radial-gradient(ellipse at 95% 0,#634e8844,transparent 43%),radial-gradient(ellipse at 0 65%,#4b94bb22,transparent 48%),repeating-linear-gradient(0deg,transparent 0 3px,#0f10231a 3px 4px),var(--bg)}
+.workspace-shell.portal-player{--accent:#ffdc80;--panel:#373d67;--border:#8b85bd;--fh-start:#ffe28a;--fh-end:#ff9fbf}
+.workspace-shell.portal-dojo{--accent:#8ce8f5;--panel:#2e4f69;--border:#75adca;--fh-start:#a8f8ff;--fh-end:#c0b2ff}
+.workspace-shell.portal-admin{--accent:#ffc1dc;--panel:#503b67;--border:#a98dcc;--fh-start:#ffcfad;--fh-end:#f7aeff}
+.workspace-shell>aside,.shell>aside,.workspace-bottom{background:linear-gradient(160deg,#30325d,#292947);border-color:var(--border)}
+.workspace-shell .workspace-header{background:linear-gradient(110deg,#414572,#5b477a);padding:14px 16px;border:2px solid var(--border);box-shadow:3px 3px #181932}
+.workspace-header h1,.section-title h2,.workspace-shell>main>.panel>h2,.workspace-shell .fh-wizard>h2,.fh-official-assignments h2{font-weight:900;color:#ffe3a8;background:linear-gradient(105deg,var(--fh-start,#ffe28a),var(--fh-end,#ff9fbf) 75%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.workspace-shell nav button.selected,.workspace-shell .workspace-bottom nav button.selected{background:linear-gradient(125deg,var(--accent),#ffeba9);color:#23283f;border-color:#1b1c39;box-shadow:2px 2px #16162c}
+.workspace-shell .workspace-subnav{background:#353959;border-color:var(--border)}
+.workspace-shell .workspace-subnav button.active{background:var(--accent);color:#21233a}
+button{background:linear-gradient(135deg,var(--accent),#ffeca9);border-color:#24233e;color:#232239}
+button.secondary{background:linear-gradient(125deg,#4b4b78,#3e466a);border-color:#8e89bd;color:#fff7eb}
+button:disabled{filter:saturate(.5)}
+input,select,textarea{background:#292d4d;border-color:#9c91c0;color:#fff7ea}
+input::placeholder,textarea::placeholder{color:#c6c5de}
+.workspace-shell .panel,.workspace-shell .event-card,.workspace-shell .match,.workspace-shell .metric{background-color:var(--panel);border-color:var(--border)}
+.workspace-shell .panel{box-shadow:3px 3px #1b1b35}
+.workspace-shell .event-card:nth-child(3n+1),.workspace-shell .workspace-card:nth-child(3n+1){border-top:4px solid #f5b470}
+.workspace-shell .event-card:nth-child(3n+2),.workspace-shell .workspace-card:nth-child(3n+2){border-top:4px solid #75dce6}
+.workspace-shell .event-card:nth-child(3n+3),.workspace-shell .workspace-card:nth-child(3n+3){border-top:4px solid #e9a0de}
+.workspace-shell .metrics>div{border-top:4px solid #ffd178;background:linear-gradient(145deg,#514a79,#34375a)}
+.workspace-shell .metrics>div:nth-child(2n){border-top-color:#7fdbed;background:linear-gradient(145deg,#365778,#343b60)}
+.workspace-shell .metrics>div:nth-child(3n){border-top-color:#f7a9d1;background:linear-gradient(145deg,#684c79,#423858)}
+.workspace-shell .metrics strong{color:#ffe0a6}
+.workspace-shell .hero,.workspace-shell .duel-banner,.workspace-shell .duel-stats-head{background:linear-gradient(125deg,#4a5384,#654778 68%,#514a7f);border-color:#a396d1}
+.workspace-shell .fh-profile-metrics div,.workspace-shell .duel-stat-card,.workspace-shell .duel-skill-editor,.workspace-shell .duel-skill-view{background:#3a4269;border-color:#8b91bd}
+.notice{background:#474f78;color:#fff0bd;border-color:#b4a1ea}
+.error{background:#754351;color:#fff2e3;border-color:#ffacb1}
+.empty{background:#303557;color:#dfd9f2;border-color:#8a8db9}
+th{background:#4b4c77;color:#ffe4a4}
+.gold{color:#ffdb83}.rating-plus{color:#9af3bd}.rating-minus{color:#ffb0bd}
+.workspace-shell a:not(.screen-launch){color:#b9edff}
+.workspace-links a,.workspace-gate a{background:#42476d;border-color:#9a88c1}
+.logo{background:linear-gradient(135deg,#ffd965,#ff9ab9);color:#312b54}
+.signal{background:#9ef1c0;box-shadow:0 0 10px #9ef1c077}
+.fh-home-categories{gap:14px}
+.fh-game-card,.fh-game-card.game-1{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:175px;padding:24px 42% 24px 24px;gap:8px;text-align:left;border-radius:0;color:#fff7e8;box-shadow:5px 5px #191b38;border:3px solid #a4b1ff;position:relative;isolation:isolate;overflow:hidden}
+.fh-game-card.game-0{background:repeating-linear-gradient(135deg,#a4d8ff22 0 6px,transparent 6px 28px),linear-gradient(120deg,#304caa,#527db6 70%,#6a5ab9)}
+.fh-game-card.game-1{background:repeating-linear-gradient(45deg,#ffdba31c 0 5px,transparent 5px 25px),linear-gradient(120deg,#a44369,#c46761 70%,#ba8357);border-color:#ffc4a5}
+.fh-game-card strong{font-size:clamp(23px,3.5vw,39px);line-height:1.25;font-weight:900;text-shadow:2px 2px #252143}
+.fh-game-card small{color:#fff4d6;font-weight:700;font-size:clamp(10px,1.5vw,14px)}
+.fh-game-card>span:not(.fh-game-logo){font-size:13px;color:#fff5d3}
+.fh-game-card .fh-game-logo{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:33%;max-width:152px;aspect-ratio:1;isolation:isolate;display:grid;place-content:center;justify-items:center;gap:2px;background:#233565;border:3px solid #b6e4ff;box-shadow:4px 4px #292143;clip-path:polygon(8% 0,92% 0,100% 8%,100% 92%,92% 100%,8% 100%,0 92%,0 8%);font-family:inherit}
+.fh-game-card .logo-1{background:#763f58;border-color:#ffe0a2}
+.fh-game-logo .fh-emblem{position:relative;width:clamp(38px,7vw,84px);aspect-ratio:1;display:block}
+.fh-game-logo b{font-size:clamp(14px,2.5vw,26px);letter-spacing:1px;color:#ffe880;text-shadow:2px 2px #152348}
+.fh-game-logo small{font-size:clamp(7px,1vw,10px);letter-spacing:1px}
+.fh-game-card .fh-game-logo i{position:absolute;opacity:1;font-style:normal;z-index:0;transform:none;bottom:auto;right:auto}
+.logo-0 .fh-emblem i:first-child{inset:3%;background:#83e8ff;clip-path:polygon(50% 0,86% 14%,100% 50%,86% 86%,50% 100%,14% 86%,0 50%,14% 14%)}
+.logo-0 .fh-emblem i:nth-child(2){inset:13%;background:conic-gradient(#fef1a2 0 20%,#3165b1 20% 40%,#fef1a2 40% 55%,#6082e6 55% 78%,#fef1a2 78%);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);transform:rotate(-20deg)}
+.logo-0 .fh-emblem i:nth-child(3){inset:32%;background:#f7f5ed;border:3px solid #323b7c;transform:rotate(45deg)}
+.logo-1 .fh-emblem i:first-child{inset:3%;background:#fff0b4;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)}
+.logo-1 .fh-emblem i:nth-child(2){inset:9%;background:conic-gradient(from 30deg,#fa7378 0 33%,#ffd375 33% 66%,#79d5d7 66%);clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%);}
+.logo-1 .fh-emblem i:nth-child(3){top:43%;left:17%;width:12%;height:12%;background:#fff4d5;box-shadow:13px 9px #fff4d5,28px -13px #fff4d5;border-radius:1px}
+.fh-home-ranks>section:first-child{border-top:4px solid #8edbff}.fh-home-ranks>section:last-child{border-top:4px solid #ffb08d}
+.fh-official-match{margin-top:9px;padding:10px;background:#3d4f76;border:2px solid #94c6e7;display:grid;gap:8px}
+.fh-official-state{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#e7f5ff}
+.fh-official-assignments{border-top:4px solid #ffcf7b!important;margin-bottom:18px}
+.fh-official-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;background:#4c4c77;border:2px solid #a29bd3;margin:8px 0}
+.fh-official-card h3{margin:3px 0;color:#ffe6a9}
+.fh-official-launch{display:block;padding:10px;background:#ffd884;color:#252640!important;text-decoration:none;border:2px solid #262b47;white-space:nowrap;box-shadow:2px 2px #191b35}
+.fh-landscape-shell{background:#384364;--accent:#ffdd91}
+.fh-landscape-shell .fh-duel-top{background:#404b75;color:#fff2d8;border-color:#a8b4e1}
+.fh-landscape-shell .battle-center{background:#b4b1d5;border-color:#535b88}
+.fh-landscape-shell .battle-fighters{background:repeating-linear-gradient(0deg,#bde6ed00 0 8px,#f8efe44a 8px 10px),linear-gradient(175deg,#abc8ef 0 47%,#f5d997 47% 100%);border-color:#6d75a6}
+.fh-landscape-shell .battle-turn{background:#4d578a;border-color:#c7c5f2}.fh-landscape-shell .battle-turn.myturn{background:#9b4c73}
+.fh-landscape-shell .battle-fighter-name,.fh-landscape-shell .gba-command-note{background:#4e5c87;border-color:#738bb3;color:#fff4d9}
+.fh-landscape-shell .gba-hud{background:#fff0d5;border-color:#626a9d}
+.fh-landscape-shell .battle-actions{background:#d4d6ee;border-color:#5d6591}
+.fh-landscape-shell .battle-skills button{background:#fff2d8;border-color:#9189bd;color:#303458}
+.fh-landscape-shell .battle-skills button:nth-child(2){background:#e3defb}.fh-landscape-shell .battle-skills button:nth-child(3){background:#cde9f6}.fh-landscape-shell .battle-skills button:nth-child(4){background:#fbd5d6}
+.fh-landscape-shell .battle-skills button:disabled{background:#b7b8c7;color:#55596b}
+.fh-landscape-shell .gba-skill-page{background:#e5e0f5}
+.gba-skill-head,.gba-skill-footer{background:#545987;border-color:#383d68}
+.gba-success-panel{background:#f8dbac;border-color:#b77b73}
+.fh-landscape-shell .gba-success-panel>button{background:#fff5df;border-color:#b9857a}
+.fh-landscape-shell .gba-success-panel>button.gba-extra-choice{background:#6b5e9a;border-color:#454d7b}
+.gba-skill-side>div{background:#dbd6e9}
+@media(max-width:560px){.fh-game-card,.fh-game-card.game-1{min-height:130px;padding:12px 39% 12px 10px;gap:5px}.fh-game-card strong{font-size:clamp(17px,4.8vw,24px)}.fh-game-card .fh-game-logo{right:4%;width:31%;border-width:2px}.fh-game-logo .fh-emblem{width:clamp(26px,7vw,40px)}.fh-game-logo b{font-size:12px}.fh-game-logo small{display:none}.logo-1 .fh-emblem i:nth-child(3){box-shadow:7px 5px #fff4d5,14px -7px #fff4d5}.fh-official-card{flex-wrap:wrap}.workspace-shell .workspace-header{padding:10px}}
