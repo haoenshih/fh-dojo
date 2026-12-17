@@ -44,7 +44,7 @@ test('道館公開賽況轉到玩家獨立入口，保留賽事與道館',()=>{
 });
 test('榮耀管理僅平台 owner 可進入，玩家可看獨立賽季排名',()=>{
  const owner=access(role('owner')),manager=access(role('manager'));
- for(const t of ['seasonAdmin','achievementAdmin','rewardAdmin','rewardGrants']){
+ for(const t of ['seasonAdmin','competitionAdmin','achievementAdmin','rewardAdmin','rewardGrants']){
  assert.equal(portalTab('admin',t,owner),t);assert.equal(portalTab('admin',t,manager),'platformHome');assert.equal(portalTab('player',t,owner),'events');}
  assert.equal(portalTab('player','seasonRank',access()),'seasonRank');
 });

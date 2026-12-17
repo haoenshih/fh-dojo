@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {division,defaultRule,rankChange,eloDelta} from '../lib/competition-v226.mjs';
+test('三小階段門檻及最高段位',()=>{let t=defaultRule().tiers;assert.equal(division(1100,t).label,'白銀 III');assert.equal(division(1134,t).label,'白銀 II');assert.equal(division(1167,t).label,'白銀 I');assert.equal(division(2200,t).label,'傳說 I');assert.equal(division(2200,t).next,null);assert.equal(rankChange(1099,1100,t).kind,'up');assert.equal(rankChange(1100,1099,t).kind,'down')});
+test('Elo 同分與差距四百 RP',()=>{assert.equal(eloDelta(1000,1000),16);assert.equal(eloDelta(1000,1400),29);assert.equal(eloDelta(1400,1000),3);assert.equal(eloDelta(1000,1400,32,0),-3)});
