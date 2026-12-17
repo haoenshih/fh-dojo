@@ -5,7 +5,7 @@ export const dynamic='force-static';
 export const dynamicParams=false;
 const dist=['index.js','chunk-5PTOP5DE.js','chunk-7O2IVZZB.js','chunk-AU4IILKL.js','chunk-HBCPSGEM.js','chunk-NCFQC66Q.js','chunk-OANWZUZO.js','chunk-PURHYGXJ.js','chunk-PWZJGQNL.js','chunk-TJQEADO5.js','initdb.js','pglite.js','initdb.wasm','pglite.wasm','pglite.data'];
 const modules=['test-lab-worker.mjs','test-lab-engine.mjs','tournament.mjs','duel-catalog.mjs','duel-battle.mjs','duel-effects.mjs'];
-const migrations=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql'];
+const migrations=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql'];
 export function generateStaticParams(){return [...dist,...modules,'schema.txt'].map(asset=>({asset}));}
 export async function GET(_request,{params}){
  const {asset}=await params;
