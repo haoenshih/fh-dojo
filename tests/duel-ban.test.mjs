@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {activeNameCount,bansRevealed,isBanned,allowedCatalog,roomLineupIssues,noDuplicateBanNames} from '../lib/duel-ban.mjs';
+import {roomPhase} from '../lib/duel-rooms.mjs';
+const chars=['角色 A','角 色 Ａ','角色 B','角色 C','角色 D','角色 E'].map((name,i)=>({id:String(i),name,status:'active',revision:1,skills:Array.from({length:7},(_,j)=>({id:i+'s'+j}))}));
+const room={ban_enabled:true,ban_ready_a:true,ban_ready_b:true,ban_choices:[{character_id:'0',character_name:'角色 A'},{character_id:'2',character_name:'角色 B'}]};
+const lineup=(ids)=>({starter:0,slots:ids.map(i=>({character_id:String(i),character_revision:1,skill_ids:chars[i].skills.slice(0,4).map(s=>s.id)}))});
+test('至少五個不同名稱，同名不同版本只計一個',()=>{assert.equal(activeNameCount(chars),5);assert.equal(activeNameCount(chars.slice(0,2)),1);assert.equal(activeNameCount([{...chars[0],status:'disabled'}]),0)});
+test('揭曉前禁止鎖定編隊，揭曉後雙方共同禁用同名版本',()=>{assert.equal(bansRevealed({...room,ban_ready_b:false}),false);assert.equal(isBanned({...room,ban_ready_b:false},chars[0]),false);assert.match(roomLineupIssues({...room,ban_ready_b:false},lineup([3,4,5]),chars)[0],/尚未完成/);assert.deepEqual(allowedCatalog(room,chars).map(c=>c.id),['3','4','5']);assert.ok(roomLineupIssues(room,lineup([1,4,5]),chars).length);assert.deepEqual(roomLineupIssues(room,lineup([3,4,5]),chars),[])});
+test('兩方選擇同名視為一個 BAN；已鎖 ID 更名後仍禁用',()=>{assert.equal(noDuplicateBanNames({...room,ban_choices:[{character_id:'0',character_name:'角色 A'},{character_id:'1',character_name:'角 色 Ａ'}]}),1);assert.equal(isBanned(room,{...chars[0],name:'更新名稱'}),true)});
+test('房間階段順序與舊版模式相容',()=>{const r={status:'lobby',player_b:'b',expires_at:new Date(Date.now()+50000).toISOString(),...room};assert.equal(roomPhase({...r,ban_ready_b:false}),'ban');assert.equal(roomPhase(r),'lineups');assert.equal(roomPhase({...r,ban_enabled:false,ban_ready_b:false}),'lineups');assert.equal(roomPhase({...r,status:'ready'}),'ready');assert.equal(roomPhase({...r,status:'closed'}),'closed')});
