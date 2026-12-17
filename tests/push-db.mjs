@@ -1,0 +1,35 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+import {TestLab,BOT,OWNER} from '../lib/test-lab-engine.mjs';
+const db=new PGlite(),lab=new TestLab(db);
+const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql','upgrade-v229.sql'];
+const sql=f=>fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8');
+try{
+ await db.exec('create role service_role');
+ await lab.init([...files,'upgrade-v230.sql','upgrade-v231.sql','upgrade-v232.sql','upgrade-v233.sql'].map(sql).join('\n'));
+ let t=await lab.createTournament({count:8,stations:1,target:4,format:'single'});const event=t.event.id;
+ await db.exec('reset role');await db.exec(sql('upgrade-v234.sql'));await db.exec(sql('upgrade-v234.sql'));
+ t=await lab.start();const m=t.matches[0],next=t.matches[1],endpoint='https://fcm.googleapis.com/fcm/send/test';
+ const keys=[endpoint,'A'.repeat(87),'B'.repeat(22)];
+ await lab.as(m.a);await assert.rejects(lab.rpc('fh_push_subscribe',['https://evil.test/test',keys[1],keys[2]]));
+ const dev=await lab.rpc('fh_push_subscribe',keys);assert.equal((await lab.rpc('fh_push_my_devices'))[0].id,dev);
+ await assert.rejects(lab.rows('select * from public.fh_push_subscriptions'));
+ await assert.rejects(lab.rpc('fh_push_admin'));
+ await assert.rejects(lab.rpc('fh_push_claim',[dev]));
+ await lab.as(m.b);await assert.rejects(lab.rpc('fh_push_subscribe',[endpoint,keys[1],'C'.repeat(22)]));
+ assert.equal((await lab.rpc('fh_push_my_devices')).length,0);
+ await lab.as(OWNER);assert.equal((await lab.rpc('fh_push_admin')).devices,1);
+ await lab.venueAction(m.station,m.id,'call');
+ await lab.as(m.a);const a=(await lab.rpc('fh_my_live_alerts')).find(x=>x.kind==='call');assert.ok(a);assert.equal(a.station,m.station);
+ await lab.rpc('fh_notice_read',['notice',a.id,false]);assert.ok((await lab.rpc('fh_my_live_alerts')).some(x=>x.id===a.id),'read does not acknowledge');
+ await lab.as(m.b);await assert.rejects(lab.rpc('fh_ack_live_alert',[a.id]));
+ await lab.as(next.a);assert.ok((await lab.rpc('fh_my_live_alerts')).some(x=>x.kind==='next_call'));
+ await lab.as(OWNER);assert.equal((await lab.rpc('fh_call_ack_status',[event])).filter(x=>x.acknowledged_at).length,0);
+ await db.exec('reset role');const jobs=await lab.rows("select j.id from public.fh_push_jobs j join public.fh_notifications n on n.id=j.notice_id where n.kind='call'");assert.equal(jobs.length,1);
+ await db.exec('set role service_role');const job=await lab.rpc('fh_push_claim',[jobs[0].id]);assert.equal(job.devices[0].id,dev);assert.equal(await lab.rpc('fh_push_claim',[jobs[0].id]),null);await lab.rpc('fh_push_finish',[jobs[0].id,1,0,[]]);
+ await lab.as(m.a);await lab.rpc('fh_ack_live_alert',[a.id]);await lab.rpc('fh_ack_live_alert',[a.id]);assert.ok(!(await lab.rpc('fh_my_live_alerts')).some(x=>x.id===a.id));
+ await lab.rpc('fh_push_test');await assert.rejects(lab.rpc('fh_push_test'));
+ await lab.as(OWNER);assert.equal((await lab.rpc('fh_call_ack_status',[event])).filter(x=>x.acknowledged_at).length,1);
+ await lab.rpc('fh_push_admin_save',[false,false,['call']]);await lab.as(m.a);await assert.rejects(lab.rpc('fh_push_test'));await lab.rpc('fh_push_remove_device',[dev]);assert.equal((await lab.rpc('fh_push_my_devices')).length,0);
+ await lab.as(null);await assert.rejects(lab.rpc('fh_my_live_alerts'));await assert.rejects(lab.rpc('fh_push_my_devices'));
+ console.log('V2.34：叫號、提前提醒、已讀與收到確認、身分隔離、推播佇列、重複發送防護、裝置撤銷與權限通過');
+}finally{await db.close()}

@@ -8,7 +8,7 @@ const tabs=(portal,a)=>portalGroups(portal,a).flatMap(g=>g.items.map(([id])=>id)
 test('玩家首頁只顯示四個整合功能，不顯示管理員和裁判',()=>{
  for(const a of [access(),access(role('owner'))]){
   assert.deepEqual(portalGroups('player',a).map(g=>g.id),['competition','duel','social','account']);
-  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','dojoGlory','profile','notifications','resultReview','playerCard']);
+  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','dojoGlory','profile','notifications','pushSettings','resultReview','playerCard']);
   assert.equal(portalTab('player','memberAdmin',a),'events');
  }
  assert.equal(portalAllowed('admin',access()),false);
@@ -54,4 +54,11 @@ test('測試中心僅在平台管理員總覽內，其他入口不可切換',()=
  assert.equal(portalGroup('admin','testLab',owner).id,'overview');
  for(const a of [manager,referee,access()])assert.equal(portalTab('admin','testLab',a),'platformHome');
  assert.equal(portalTab('player','testLab',owner),'events');assert.equal(portalTab('dojo','testLab',owner),'dojoHome');
+});
+test('通知設定屬於個人區，推播管理僅平台 owner',()=>{
+ const owner=access(role('owner')),manager=access(role('manager'));
+ assert.equal(portalGroup('player','pushSettings',access()).id,'account');
+ assert.equal(portalTab('admin','pushAdmin',owner),'pushAdmin');
+ assert.equal(portalTab('admin','pushAdmin',manager),'platformHome');
+ assert.equal(portalTab('player','pushAdmin',owner),'events');
 });

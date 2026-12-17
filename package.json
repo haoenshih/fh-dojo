@@ -11,10 +11,11 @@
     "test:db": "node tests/database.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.100.0",
     "next": "16.5.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@supabase/supabase-js": "^2.100.0"
+    "web-push": "3.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3"
