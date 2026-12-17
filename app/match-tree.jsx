@@ -2,8 +2,14 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {MATCH_TREE as G,matchTree,matchPath} from '../lib/match-tree.mjs';
 import './match-tree.css';
+import SingleBracket from './single-bracket.jsx';
+import {singleBracket} from '../lib/single-bracket.mjs';
 const LABEL={win:'勝',loss:'敗',bye:'輪空',pending:'待定',champion:'冠軍'};
-export default function MatchTree({event,matches,name,projection=false}){
+export default function MatchTree(props){
+ const graph=singleBracket(props.event,props.matches,props.registered);
+ return graph?<SingleBracket graph={graph} name={props.name} projection={props.projection}/>:<ConnectedMatchTree {...props}/>;
+}
+function ConnectedMatchTree({event,matches,name,projection=false}){
  const graph=useMemo(()=>matchTree(matches,event),[matches,event]);
  const viewport=useRef(null),[width,W]=useState(0),[mode,Z]=useState('auto'),[player,P]=useState('');
  useEffect(()=>{P('')},[event?.id]);
@@ -16,6 +22,7 @@ export default function MatchTree({event,matches,name,projection=false}){
  if(!latest)return <div className="mt-empty">等待賽務抽籤及安排第一輪。</div>;
  return <section className={'mt-tree '+(projection?'mt-project':'')} aria-label={league?'選手跨輪對戰路線圖':'淘汰賽晉級樹狀圖'}>
   <div className="mt-toolbar"><div className="mt-legend"><span><i className="win"/>勝出路線</span><span><i className="loss"/>敗後續賽路線</span><span><i className="bye"/>輪空路線</span>{graph.columns.at(-1).nodes[0].champion&&<span><i className="champion"/>冠軍</span>}</div><div className="mt-control"><label>追蹤選手 <select aria-label="追蹤選手" value={active} onChange={e=>P(e.target.value)}><option value="">全部路線</option>{graph.players.map(id=><option key={id} value={id}>{n(id)}</option>)}</select></label>{[['auto','適合寬度'],[1,'100%'],[1.25,'125%']].map(([v,label])=><button type="button" key={v} className="secondary" aria-pressed={mode===v} onClick={()=>Z(v)}>{label}</button>)}</div></div>
+  {event.format==='single'&&<p className="mt-note">依實際抽籤、輪空及復活安排呈現晉級路線；未排定的配對不預畫。</p>}
   {league&&<p className="mt-note">{event.format==='swiss'?'瑞士制':'分組循環賽'}：連線代表同一選手的實際跨輪配對，敗者仍可繼續參賽。</p>}
   {event.status==='running'&&latest.nodes.every(x=>x.match?.status==='done')&&<p className="mt-note">等待下一輪安排／結算；尚未排定的配對不會預畫。</p>}
   <div className="mt-viewport" ref={viewport} tabIndex={0} aria-label="可捲動的連線式對戰表"><div className="mt-size" style={{width:graph.width*scale,height:graph.height*scale}}><div className="mt-canvas" style={{width:graph.width,height:graph.height,transform:`scale(${scale})`}}>
