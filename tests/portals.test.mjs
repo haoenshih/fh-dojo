@@ -48,3 +48,10 @@ test('榮耀管理僅平台 owner 可進入，玩家可看獨立賽季排名',()
  assert.equal(portalTab('admin',t,owner),t);assert.equal(portalTab('admin',t,manager),'platformHome');assert.equal(portalTab('player',t,owner),'events');}
  assert.equal(portalTab('player','seasonRank',access()),'seasonRank');
 });
+test('測試中心僅在平台管理員總覽內，其他入口不可切換',()=>{
+ const owner=access(role('owner')),manager=access(role('manager')),referee=access(role('referee'));
+ assert.equal(portalTab('admin','testLab',owner),'testLab');
+ assert.equal(portalGroup('admin','testLab',owner).id,'overview');
+ for(const a of [manager,referee,access()])assert.equal(portalTab('admin','testLab',a),'platformHome');
+ assert.equal(portalTab('player','testLab',owner),'events');assert.equal(portalTab('dojo','testLab',owner),'dojoHome');
+});
