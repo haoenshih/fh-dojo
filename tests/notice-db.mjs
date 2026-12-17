@@ -1,0 +1,31 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+import {TestLab,BOT,OWNER} from '../lib/test-lab-engine.mjs';
+const db=new PGlite(),lab=new TestLab(db);
+const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','upgrade-v24.sql','upgrade-v26.sql','upgrade-v27.sql','upgrade-v28.sql','upgrade-v29.sql','upgrade-v210.sql','upgrade-v211.sql','upgrade-v213.sql','upgrade-v214.sql','upgrade-v215.sql','upgrade-v216.sql','upgrade-v219.sql','upgrade-v221.sql','upgrade-v223.sql','upgrade-v224.sql','upgrade-v225.sql','upgrade-v226.sql','upgrade-v2271.sql','upgrade-v2272.sql','upgrade-v228.sql','upgrade-v229.sql'];
+const sql=f=>fs.readFileSync(new URL('../supabase/'+f,import.meta.url),'utf8');
+try{
+ await lab.init([...files,'upgrade-v230.sql','upgrade-v231.sql'].map(sql).join('\n'));await db.exec(sql('upgrade-v231.sql'));
+ let t=await lab.createTournament({count:8,stations:2,target:4,format:'single'});const e=t.event.id,p=t.entries[0].player_id,other=t.entries[1].player_id,store=t.event.store_id;
+ const inbox=async p=>{await lab.as(p);return lab.rpc('fh_inbox',[0,false,30])};
+ let i=await inbox(p);assert.ok(i.rows.some(n=>n.kind==='registration'));assert.ok(i.rows.some(n=>n.kind==='checkin'));
+ const privateId=(await inbox(other)).rows[0].id;await lab.as(p);assert.equal((await lab.rows('select * from public.fh_notifications where player_id=$1',[other])).length,0);await assert.rejects(lab.rpc('fh_notice_read',['notice',privateId,false]));
+ await assert.rejects(lab.rpc('fh_announcement_publish',['all',null,null,'越權','測試']));
+ await lab.bots(10);await db.exec('reset role');await lab.rows("insert into public.staff(user_id,store_id,role) values($1,$2,'manager'),($3,$2,'referee')",[BOT(9),store,BOT(10)]);
+ const secondStore=(await lab.rows("insert into public.stores(name,region) values('其他道館','測試') returning id"))[0].id;
+ await lab.rows("insert into public.fh_dojo_memberships(store_id,player_id) values($1,$2)",[store,p]);
+ await lab.as(BOT(9));const dojo=await lab.rpc('fh_announcement_publish',['dojo',store,null,'道館公告','限定成員']);await assert.rejects(lab.rpc('fh_announcement_publish',['dojo',secondStore,null,'越權','測試']));await assert.rejects(lab.rpc('fh_announcement_list',[null,0]));await lab.as(BOT(10));await assert.rejects(lab.rpc('fh_announcement_publish',['dojo',store,null,'越權','測試']));assert.ok((await inbox(p)).rows.some(n=>n.id===dojo));assert.ok(!(await inbox(other)).rows.some(n=>n.id===dojo));
+ await lab.as(OWNER);const global=await lab.rpc('fh_announcement_publish',['all',null,null,'平台公告','內容']);const announcement=await lab.rpc('fh_announcement_publish',['event',store,e,'賽事公告','準備開賽']);await lab.rpc('fh_event_reminder',[e]);await lab.rpc('fh_event_reminder',[e]);
+ i=await inbox(p);assert.equal(i.rows.filter(n=>n.kind==='reminder').length,1);assert.ok(i.rows.some(n=>n.id===global));assert.ok(i.rows.some(n=>n.id===announcement));await lab.rpc('fh_notice_read',[null,null,true]);assert.equal((await inbox(p)).unread,0);assert.ok((await inbox(other)).unread>0);
+ await lab.as(OWNER);await lab.rpc('fh_announcement_withdraw',[global]);assert.ok(!(await inbox(p)).rows.some(n=>n.id===global));
+ t=await lab.start();const m=t.matches[0];await lab.venueAction(m.station,m.id,'call');i=await inbox(m.a);assert.ok(i.rows.some(n=>n.kind==='start'));assert.ok(i.rows.some(n=>n.kind==='call'));assert.ok(i.rows.some(n=>n.kind==='advance'));
+ t=await lab.score(m.id,4,0);i=await inbox(m.a);assert.ok(i.rows.some(n=>n.title==='本場獲勝'));assert.ok((await inbox(m.b)).rows.some(n=>n.title==='本場落敗'));t=await lab.auto(true);assert.ok((await inbox(t.event.champion)).rows.some(n=>n.kind==='champion'));
+ t=await lab.createTournament({count:8,stations:2,target:4,mode:'multi',format:'heats',heatSize:4,heatAdvance:2});t=await lab.start();const h=t.heats[0];await lab.venueAction(h.station,h.id,'call');const hp=t.heatEntries.find(x=>x.heat_id===h.id).player_id;assert.ok((await inbox(hp)).rows.some(n=>n.kind==='call'&&n.event_id===t.event.id));t=await lab.auto(true);assert.ok((await inbox(hp)).rows.some(n=>n.kind==='result'&&n.event_id===t.event.id));
+ t=await lab.createTournament({count:4,stations:1,target:4,mode:'team',format:'single',teamSize:2});const member=t.members.find(m=>m.player_id!==m.captain_id).player_id;assert.ok((await inbox(member)).rows.some(n=>n.kind==='registration'&&n.event_id===t.event.id));
+ await lab.as(OWNER);const reward=(await lab.rows('select id from public.fh_rewards limit 1'))[0].id;
+ const ach=(await lab.rows("insert into public.fh_achievements(name,metric,target,hidden,reward_ids) values('測試成就','manual',1,true,array[$1::uuid]) returning id",[reward]))[0].id;
+ await lab.rpc('fh_award_manage',[ach,member,'grant','測試通知']);assert.ok((await inbox(member)).rows.some(n=>n.kind==='achievement'&&n.body.includes('測試成就')));
+ const botInbox=await lab.noticeInbox(member);assert.ok(botInbox.testInbox.rows.length);
+ await lab.as(member);await lab.rpc('fh_sync_my_notices',[]);await lab.rpc('fh_sync_my_notices',[]);
+ await lab.as(null);await assert.rejects(lab.rpc('fh_inbox',[0,false,30]));
+ console.log('V2.31 公告與通知：報名、報到、私人 RLS、權限、已讀、撤回、開賽、叫號、勝敗、冠軍、多人及團隊測試通過');
+}finally{await db.close()}
