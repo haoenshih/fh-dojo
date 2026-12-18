@@ -45,3 +45,90 @@
 .fh2421-outcome-text.dense small,.fh2421-outcome-text.dense strong{font-size:.7rem;line-height:1.45}
 .fh2421-damage-side{max-width:68%}.fh242-skill-name{min-width:2.6em;overflow-wrap:anywhere}.fh242-skill-name strong,.fh242-skill-name small{overflow-wrap:anywhere;max-width:100%}
 @media(orientation:landscape) and (max-height:550px){.fh242-card-button .fh2421-outcome-text.medium small,.fh242-card-button .fh2421-outcome-text.medium strong,.fh242-card-button .fh2421-outcome-text.dense small,.fh242-card-button .fh2421-outcome-text.dense strong{font-size:.62rem}}
+
+/* V2.42.2 — isolate dice marks from the old generic .battle-skills span
+ * and .gba-success-panel>button span rules. Keep all 1–6 faces on ONE row.
+ * At extremely narrow card widths only the explanation may move below. */
+.fh242-dice-marks,
+.fh-landscape-shell .battle-skills button .fh242-dice-marks,
+.fh-landscape-shell .gba-success-panel>button .fh242-dice-marks {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+  vertical-align: middle;
+}
+.fh242-die,
+.fh-landscape-shell .battle-skills button .fh242-die,
+.fh-landscape-shell .gba-success-panel>button .fh242-die {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  width: clamp(15px, 2.5vw, 24px);
+  height: clamp(15px, 2.5vw, 24px);
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+.fh242-dice-marks > .fh242-die > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.fh242-dice-row,
+.fh2421-choice-body,
+.fh-landscape-shell .gba-success-panel>button .fh2421-choice-body {
+  display: flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+.fh242-dice-row > div,
+.fh2421-choice-body > .fh2421-outcome-text {
+  flex: 1 1 76px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Header attribute icons must stay grouped immediately before damage. */
+.fh2421-damage-side,
+.fh-landscape-shell .battle-skills button .fh2421-damage-side {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+.fh2421-requirements,
+.fh-landscape-shell .battle-skills button .fh2421-requirements {
+  display: inline-flex !important;
+  flex-flow: row wrap !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+.fh2421-requirement-group,
+.fh-landscape-shell .battle-skills button .fh2421-requirement-group,
+.fh2421-attribute-token,
+.fh-landscape-shell .battle-skills button .fh2421-attribute-token {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+@media (max-width: 600px), (orientation: landscape) and (max-height: 550px) {
+  .fh242-dice-marks { gap: 1px !important; }
+  .fh242-dice-marks > .fh242-die { width: 17px; height: 17px; }
+}
