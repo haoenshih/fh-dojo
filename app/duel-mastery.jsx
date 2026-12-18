@@ -1,12 +1,20 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import {PIXEL_FX,pixelArt,pixelEffect} from '../lib/fh-v260.mjs';
-import {ELEMENTS,ELEMENT_COLORS,MASTERY_NAMES,DEFAULT_MILESTONES} from '../lib/duel-mastery.mjs';
+import {ELEMENTS,ELEMENT_COLORS,MASTERY_NAMES,DEFAULT_MILESTONES,elementIcon,elementLabel} from '../lib/duel-mastery.mjs';
 import {BUCKET,IMAGE_TYPES} from '../lib/duel-catalog.mjs';
 import './duel-mastery.css';
 export const artUrl=(db,path)=>path&&db?db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;
-export function ElementMark({db,element,path,weak=false}){if(!element)return null;const src=artUrl(db,path);return <span className="fh-element" style={{'--element':ELEMENT_COLORS[element]||ELEMENT_COLORS['無']}} title={(weak?'弱點：':'屬性：')+element}>{src&&<img src={src} alt=""/>}{weak?'弱點 ':''}{element}</span>}
-export function ElementSelect({value,onChange,empty='未設定'}){return <select value={value||''} onChange={e=>onChange(e.target.value||null)}><option value="">{empty}</option>{ELEMENTS.map(x=><option key={x}>{x}</option>)}</select>}
+export function ElementImage({db,element,path,className}){
+ const [bad,Bad]=useState(''),custom=artUrl(db,path),fallback=elementIcon(element),src=custom&&bad!==custom?custom:fallback;
+ return src?<img className={className} src={src} alt="" onError={()=>{if(src===custom)Bad(custom)}}/>:null;
+}
+export function ElementMark({db,element,path,weak=false}){if(!element)return null;return <span className="fh-element" style={{'--element':ELEMENT_COLORS[element]||ELEMENT_COLORS['無']}} title={(weak?'弱點：':'屬性：')+elementLabel(element)}><ElementImage db={db} element={element} path={path}/>{weak?'弱點 ':''}{elementLabel(element)}</span>}
+export function ElementSelect({value,onChange,empty='未設定',options=ELEMENTS,allowEmpty=true,label='屬性選擇'}){
+ const ref=useRef(null),summary=useRef(null);
+ function choose(v){onChange(v);if(ref.current)ref.current.open=false;summary.current?.focus()}
+ return <details className="fh-energy-select" ref={ref} onKeyDown={e=>{if(e.key==='Escape'&&ref.current?.open){e.preventDefault();e.stopPropagation();ref.current.open=false;summary.current?.focus()}}}><summary ref={summary} aria-label={label+'：'+(value?elementLabel(value):empty)}><span>{value&&<ElementImage element={value}/>} {value?elementLabel(value):empty}</span><b aria-hidden="true">▾</b></summary><div className="fh-energy-options" aria-label={label}>{allowEmpty&&<button type="button" className={'secondary '+(!value?'active':'')} aria-pressed={!value} onClick={()=>choose(null)}>{empty}</button>}{options.map(x=><button type="button" className={'secondary '+(value===x?'active':'')} aria-pressed={value===x} onClick={()=>choose(x)} key={x}><ElementImage element={x}/><span>{elementLabel(x)}</span></button>)}</div></details>
+}
 export function UploadIcon({db,path,label,onChange,onBusy,onError}){const [busy,B]=useState(false);return <div className="fh-icon-upload"><label className="field"><span>{label}</span>{path&&<img src={artUrl(db,path)} className="fh-upload-preview" alt="目前圖片"/>}<input type="file" disabled={busy} accept="image/png,image/jpeg,image/webp" onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;B(true);onBusy?.(true);try{const ext=IMAGE_TYPES[f.type];if(!ext||!f.size||f.size>5242880)throw Error('僅接受 PNG/JPG/WebP，最多 5 MB');const key=crypto.randomUUID()+'.'+ext;const r=await db.storage.from(BUCKET).upload(key,f,{contentType:f.type,upsert:false});if(r.error)throw r.error;onChange(key)}catch(ex){onError?.(ex.message)}finally{B(false);onBusy?.(false)}}}/></label>{path&&<button type="button" className="secondary" onClick={()=>onChange(null)}>移除圖片</button>}</div>}
 export function MasteryMark({character}){const tier=Math.max(0,Math.min(6,Number(character?.mastery_tier??character?.tier)||0)),level=Number(character?.mastery_level??character?.level)||1;return <span className={'fh-mastery-mark mt-'+tier}>LV.{level} · {MASTERY_NAMES[tier]}</span>}
 const rewardColors={auto:'#ffe4a5',ocean:'#75daff',ember:'#ff9c73',violet:'#c4a1ff',gold:'#ffdc83',mint:'#84f3bd',rose:'#ffacd5'};

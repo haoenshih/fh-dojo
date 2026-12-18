@@ -1,0 +1,29 @@
+/* Original supplied raster icons; preserve the compact retro editing dialog. */
+.fh-energy-select{width:100%;min-width:0;position:relative;border:1px solid #9b91c0;background:#292d4d;color:#fff4e5;margin:0;padding:0}
+.fh-energy-select>summary{display:flex;align-items:center;justify-content:space-between;gap:5px;list-style:none;cursor:pointer;padding:5px 8px;min-height:34px;font-size:.85rem;line-height:1.2}
+.fh-energy-select>summary::-webkit-details-marker{display:none}
+.fh-energy-select>summary span{display:flex;align-items:center;gap:6px;min-width:0}
+.fh-energy-select img{width:23px;height:23px;object-fit:contain;flex:none}
+.fh-energy-select[open]>summary{border-bottom:1px solid #a29ac9;background:#424b74}
+.fh-energy-options{padding:5px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#303854}
+.fh-character-editor .fh-energy-select .fh-energy-options button,.fh-energy-options button{min-width:0;min-height:34px;padding:4px;display:flex;align-items:center;gap:4px;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:none;font-size:.75rem}
+.fh-energy-options .active{border-color:#addfee;background:#b5dff1;color:#1d2840}
+.fh-energy-inline-icon{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;margin-right:4px;display:inline-block}
+.fh-energy-preview{grid-column:1/-1;background:#30395b;border-left:3px solid #f3bd75;padding:5px 8px;color:#ffdeb0;line-height:1.45}
+.fh-energy-count-panel{border:2px solid #9b91c0;background:#303951;color:#fff3de;padding:8px;display:grid;gap:6px}
+.fh-energy-count-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.fh-energy-count-head img{width:28px;height:28px}
+.fh-energy-count-head b{margin-left:auto;color:#ffe1a1}
+.fh-energy-count-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px}
+.fh-energy-count-buttons button{min-width:0;padding:5px 3px;min-height:34px}
+.fh-energy-count-buttons button.active{background:#f8d980;color:#21283b;border-color:#fff2be}
+.fh-energy-calc{display:flex;flex-wrap:wrap;gap:5px;color:#ffdda3;font-size:.82rem}
+.fh-energy-calc span{border:1px solid #a39acb;padding:3px 5px}
+.fh-landscape-shell .gba-success-panel .fh-energy-confirm{background:#f5da85;color:#253349;min-height:38px}
+.fh-landscape-shell .gba-success-panel .fh-energy-confirm:disabled{opacity:.55}
+@media(max-width:600px){.fh-energy-options{grid-template-columns:minmax(0,1fr)}.fh-energy-select>summary{font-size:.8rem}}
+@media(orientation:landscape) and (max-height:550px){.fh-energy-count-panel{padding:5px;gap:3px}.fh-energy-count-head img{width:21px;height:21px}.fh-energy-count-buttons button{min-height:30px;padding:3px 1px;font-size:.8rem}.fh-energy-count-buttons{grid-template-columns:repeat(auto-fit,minmax(31px,1fr))}}
+/* Nested selectors should not inherit the outer effect row's disclosure marker. */
+.fh-character-editor .fh-editor-fold .fh-energy-select>summary::before{content:none}
+.fh-character-editor .fh-editor-fold .fh-energy-select>summary{min-height:34px;padding:5px 8px;font-size:.85rem}
+.fh-character-editor .fh-editor-fold .fh-energy-select>summary>b{color:#ffdca0;font-size:.8rem}
