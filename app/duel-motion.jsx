@@ -24,14 +24,14 @@ export function useBattleMotion(room,userId){
  function toggle(){const next=!motion;setMotion(next);try{localStorage.setItem(MOTION_KEY,next?'on':'off')}catch{}}
  return {cue,motion,systemReduced,toggle,animated:ready&&motion&&!systemReduced};
 }
-export function MotionBar({cue,motion,systemReduced,toggle}){
+export function MotionBar({cue,motion,systemReduced,toggle,compact=false}){
  return <div className="duel-motion-bar"><div className="duel-motion-feed" aria-live="polite" aria-atomic="true">
  {cue?<div key={cue.revision} className={'duel-motion-caption motion-'+cue.kind}>
  <div className="duel-motion-title"><strong>{cue.title}</strong>{cue.turn&&<span>{cue.turn}</span>}</div>
  {cue.description&&<small>{cue.description}</small>}
  {typeof cue.dice==='boolean'&&<span className={'duel-dice '+(cue.dice?'dice-success':'dice-fail')}><i aria-hidden="true">⚄</i>{cue.dice?'追加效果判定成功':'追加效果判定失敗'}</span>}
  </div>:<small className="duel-motion-idle">等待下一次實體判定</small>}</div>
- <button type="button" className="secondary duel-motion-toggle" aria-pressed={motion} onClick={toggle} title={systemReduced?'系統已啟用減少動態效果':'切換戰鬥動畫'}>{!motion?'動畫：關':systemReduced?'動畫：減量':'動畫：開'}</button></div>
+ {!compact&&<button type="button" className="secondary duel-motion-toggle" aria-pressed={motion} onClick={toggle} title={systemReduced?'系統已啟用減少動態效果':'切換戰鬥動畫'}>{!motion?'動畫：關':systemReduced?'動畫：減量':'動畫：開'}</button>}</div>
 }
 export function PortraitFx({cue,slot,revision}){
  if(!cue)return null;

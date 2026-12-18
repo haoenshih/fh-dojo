@@ -1,0 +1,166 @@
+/* V2.42.4: compact landscape layout. The stage is a real grid, not
+   overlapping absolute-positioned HUDs. Scope all overrides to BattlePanel. */
+.fh-landscape-shell.fh2424-compact {
+  box-sizing:border-box;
+  padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  gap:3px;
+  overflow:auto;
+}
+.fh-landscape-shell.fh2424-compact .battle-center {
+  width:min(100%,1800px);
+  flex:1 0 0;
+  min-height:310px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(142px,1fr) auto;
+  gap:3px;
+  padding:3px;
+  margin:0 auto;
+}
+.fh-landscape-shell.fh2424-compact .fh2424-topline {
+  position:relative;z-index:12;display:flex;align-items:stretch;gap:3px;min-width:0;
+}
+.fh-landscape-shell.fh2424-compact .battle-turn {
+  flex:1;min-width:0;min-height:31px;gap:6px;overflow:hidden;
+  padding:3px 6px;position:relative;line-height:1.2;
+}
+.fh-landscape-shell.fh2424-compact .battle-turn>div{gap:7px;min-width:0;flex-wrap:wrap;}
+.fh-landscape-shell.fh2424-compact .battle-turn h2{margin:0;font-size:clamp(12px,2.9vh,19px);line-height:1.2;}
+.fh-landscape-shell.fh2424-compact .battle-turn small,
+.fh-landscape-shell.fh2424-compact .battle-turn>span{font-size:clamp(10px,2.2vh,14px);white-space:nowrap;}
+.fh-landscape-shell.fh2424-compact .fh2424-menu{position:relative;flex:none;display:flex;align-items:stretch;}
+.fh-landscape-shell.fh2424-compact .fh2424-menu-trigger {
+  display:grid;place-items:center;min-width:38px;min-height:34px;height:100%;padding:4px 7px;
+  border:2px solid #a8b4e1;background:#404b75;color:#fff2d8;box-shadow:none;border-radius:0;
+}
+.fh2424-menu-glyph{display:flex;flex-direction:column;gap:4px;width:19px;}
+.fh2424-menu-glyph i{display:block;width:100%;height:2px;background:currentColor;}
+.fh-landscape-shell.fh2424-compact .fh2424-menu-popover {
+  position:absolute;right:0;top:calc(100% + 4px);z-index:30;
+  width:180px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 56px);overflow:auto;display:grid;gap:4px;
+  background:#343c62;border:2px solid #b9c4f1;padding:5px;box-shadow:4px 4px #202742;
+}
+.fh-landscape-shell.fh2424-compact .fh2424-menu-popover button{
+  min-height:35px;padding:5px 8px;white-space:normal;text-align:left;border-radius:0;
+}
+.fh-landscape-shell.fh2424-compact .fh2424-menu-popover .fh2424-menu-exit{background:#f5d2d5;border-color:#9d6576;color:#65333c;}
+.fh-landscape-shell.fh2424-compact .fh2424-portrait-menu{position:absolute;top:5px;right:5px;z-index:12;}
+.fh-landscape-shell.fh2424-compact .battle-fighters{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+  min-height:0;gap:5px;padding:4px;margin:0;align-items:stretch;
+}
+.fh-landscape-shell.fh2424-compact .battle-fighter{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;
+  margin:0;padding:0;gap:3px;align-items:stretch;background:none;border:0;
+}
+.fh-landscape-shell.fh2424-compact .battle-fighter.own{order:-1;}
+.fh-landscape-shell.fh2424-compact .battle-fighter .battle-fighter-name,
+.fh-landscape-shell.fh2424-compact .battle-fighter .gba-hud,
+.fh-landscape-shell.fh2424-compact .battle-fighter .battle-mini{
+  position:static;inset:auto;width:100%;min-width:0;box-sizing:border-box;z-index:auto;
+}
+.fh-landscape-shell.fh2424-compact .battle-fighter-name{
+  height:auto;min-height:21px;padding:2px 4px;gap:4px;font-size:clamp(10px,2.2vh,14px);
+  flex-wrap:nowrap;line-height:1.15;
+}
+.fh-landscape-shell.fh2424-compact .battle-fighter-name strong{flex:1;min-width:0;}
+.fh-landscape-shell.fh2424-compact .battle-fighter-name small{font-size:inherit;}
+.fh-landscape-shell.fh2424-compact .battle-fighter .battle-character{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  align-items:stretch;min-width:0;min-height:0;margin:0;gap:4px;
+}
+.fh-landscape-shell.fh2424-compact .opponent .battle-character .duel-portrait{grid-column:2;grid-row:1;}
+.fh-landscape-shell.fh2424-compact .opponent .battle-character .gba-hud{grid-column:1;grid-row:1;}
+.fh-landscape-shell.fh2424-compact .battle-fighter .gba-hud{
+  align-self:center;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;
+  height:auto;max-height:100%;min-height:0;overflow:auto;padding:4px;
+  border-width:2px;box-shadow:2px 2px #8293a9;
+}
+.fh-landscape-shell.fh2424-compact .gba-hud h3{font-size:clamp(12px,2.8vh,20px);line-height:1.15;margin:0;word-break:break-word;}
+.fh-landscape-shell.fh2424-compact .gba-hud h3,
+.fh-landscape-shell.fh2424-compact .gba-hud .battle-hp{flex:none;min-width:0;}
+.fh-landscape-shell.fh2424-compact .battle-hp-track{height:8px;margin:2px 0 0;}
+.fh-landscape-shell.fh2424-compact .duel-hp-readout{gap:3px;flex-wrap:wrap;line-height:1.1;}
+.fh-landscape-shell.fh2424-compact .battle-hp strong{font-size:clamp(13px,3vh,22px);}
+.fh-landscape-shell.fh2424-compact .battle-hp span{font-size:clamp(9px,2vh,13px);}
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-tags,
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-effects{
+  display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0;flex:none;
+  font-size:clamp(9px,2vh,12px);
+}
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-tags .fh-element,
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-tags .fh-mastery-mark{padding:1px 3px;font-size:inherit;line-height:1.1;}
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-tags .fh-mastery-mark{color:#525b7f;}
+.fh-landscape-shell.fh2424-compact .fh2424-fighter-tags .fh-element img{width:15px;height:15px;}
+.fh-landscape-shell.fh2424-compact .battle-mini{gap:2px;align-items:stretch;}
+.fh-landscape-shell.fh2424-compact .battle-mini>div{padding:2px 3px;min-height:26px;line-height:1.2;}
+.fh-landscape-shell.fh2424-compact .battle-mini strong,
+.fh-landscape-shell.fh2424-compact .battle-mini small{font-size:clamp(9px,2.2vh,13px);}
+.fh-landscape-shell.fh2424-compact .battle-fighter .duel-portrait{
+  position:relative;inset:auto;width:100%;height:100%;min-width:0;min-height:0;
+  display:grid;place-items:center;isolation:isolate;overflow:hidden;container-type:size;
+}
+.fh-landscape-shell.fh2424-compact .duel-portrait:before{bottom:1%;height:18%;width:88%;z-index:0;}
+.fh-landscape-shell.fh2424-compact .duel-portrait .fh-fighter-art{
+  width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;z-index:1;
+}
+.fh-landscape-shell.fh2424-compact .duel-portrait .fh-mastery-aura{
+  width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;
+}
+.fh-landscape-shell.fh2424-compact .duel-portrait .battle-art{
+  width:100%;height:100%;max-width:320px;max-height:320px;min-width:0;min-height:0;margin:0;
+}
+.fh-landscape-shell.fh2424-compact .duel-portrait .battle-art img{
+  display:block;width:100%;height:100%;object-fit:contain;object-position:center;
+}
+@supports(width:1cqh){
+  .fh-landscape-shell.fh2424-compact .duel-portrait .battle-art{
+    width:min(94cqw,94cqh,320px);height:min(94cqw,94cqh,320px);
+  }
+  .fh-landscape-shell.fh2424-compact .duel-portrait .fh-mastery-aura{
+    width:min(100cqw,100cqh,340px);height:min(100cqw,100cqh,340px);
+  }
+}
+.fh-landscape-shell.fh2424-compact .battle-actions {
+  display:grid;grid-template-columns:minmax(90px,.22fr) minmax(0,1fr);align-items:stretch;
+  gap:4px;padding:3px;margin:0;min-height:0;
+}
+.fh-landscape-shell.fh2424-compact .gba-command-note{
+  display:flex;flex-direction:column;justify-content:space-between;padding:4px;gap:3px;min-width:0;min-height:0;
+}
+.fh-landscape-shell.fh2424-compact .gba-command-note .duel-motion-bar{margin:0;padding:0;min-height:0;display:block;}
+.fh-landscape-shell.fh2424-compact .gba-command-note .duel-motion-feed{max-height:clamp(42px,15vh,100px);overflow:auto;line-height:1.15;}
+.fh-landscape-shell.fh2424-compact .gba-command-note .duel-motion-feed p{margin:2px 0;font-size:clamp(10px,2.2vh,14px);line-height:1.2;}
+.fh-landscape-shell.fh2424-compact .fh-swap-toggle{min-height:30px;padding:3px;font-size:clamp(10px,2.3vh,15px);white-space:normal;}
+.fh-landscape-shell.fh2424-compact .battle-skills {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:3px;min-width:0;min-height:0;margin:0;height:clamp(114px,32vh,208px);
+}
+.fh-landscape-shell.fh2424-compact .battle-skills button.fh242-card-button {
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+  min-height:0;min-width:0;box-shadow:none;overflow:hidden;
+}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-skill-head{
+  flex:none;min-height:25px;padding:3px 5px;gap:3px;
+}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-skill-name{min-width:0;}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-skill-name strong{
+  font-size:clamp(11px,2.5vh,16px);line-height:1.15;
+}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-skill-name small{font-size:clamp(8px,1.9vh,12px);}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-skill-info{
+  flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding:2px 4px;gap:2px;align-content:start;
+}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-chain{
+  flex:none;padding:1px 4px;margin:0;font-size:10px;line-height:1.1;
+}
+.fh-landscape-shell.fh2424-compact .battle-skills .fh242-die{width:clamp(14px,3.8vh,22px);height:clamp(14px,3.8vh,22px);}
+.fh-landscape-shell.fh2424-compact .battle-actions>.fh242-chain{font-size:clamp(10px,2vh,13px);line-height:1.15;}
+@media (max-height:390px) and (orientation:landscape) {
+  .fh-landscape-shell.fh2424-compact .battle-center{min-height:300px;grid-template-rows:auto minmax(134px,1fr) auto;}
+  .fh-landscape-shell.fh2424-compact .battle-fighters{padding:3px;gap:3px;}
+  .fh-landscape-shell.fh2424-compact .battle-fighter-name{min-height:18px;padding:1px 3px;}
+  .fh-landscape-shell.fh2424-compact .battle-mini>div{padding:1px 2px;}
+  .fh-landscape-shell.fh2424-compact .battle-fighter .gba-hud{gap:2px;padding:2px 3px;}
+  .fh-landscape-shell.fh2424-compact .battle-skills{height:clamp(106px,34vh,134px);}
+}
