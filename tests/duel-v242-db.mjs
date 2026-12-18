@@ -6,7 +6,8 @@ const files=['schema.sql','upgrade-v2.sql','upgrade-v22.sql','upgrade-v23.sql','
 const q=(s,p=[])=>lab.rows(s,p);const rpc=(n,p=[])=>lab.rpc(n,p);
 try{
  await db.exec('create role service_role');await lab.init(files.map(sql).join('\n'));await db.exec(sql('upgrade-v241.sql'));await db.exec(sql('upgrade-v242.sql'));await db.exec(sql('upgrade-v242.sql'));
- console.log('V2.42 migration repeated');
+ await db.exec(sql('upgrade-v2421.sql'));
+ console.log('V2.42 migration repeated; regression against V2.42.1');
  await lab.bots(4);await lab.as(OWNER);
  const a=BOT(1),b=BOT(2),c=BOT(3);
  const chars=[];const fx=(type,target,amount,duration=0,condition='')=>({type,target,amount,duration,condition});

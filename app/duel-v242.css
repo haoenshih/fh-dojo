@@ -16,3 +16,32 @@
 .fh242-card-button.lineup-skill .fh242-skill-head{padding-right:34px}
 .fh242-limited-fx.effect-rainbow{border-color:#fbe387 #b985f6 #6bd3ff #8ef6c2}.fh242-limited-fx.effect-fire:before,.fh242-limited-fx.effect-fire:after{content:'◆';color:#ff995b}.fh242-limited-fx.effect-ice:before,.fh242-limited-fx.effect-ice:after{content:'✣'}.fh242-limited-fx.effect-lightning:before,.fh242-limited-fx.effect-lightning:after{content:'ϟ'}
 .fh242-dice-marks{display:flex;flex-wrap:wrap;gap:2px;flex:none;max-width:76px}.fh242-skill-info>.fh242-base{background:#292e44;border-left:2px solid #8695b8;padding:3px 5px}.fh242-skill-info>.fh242-no-weak{background:#4e3f2c;padding:3px 5px}
+/* V2.42.1: explicit physical energy cost and horizontal dice result rows. */
+.fh2421-damage-side{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;flex:0 1 auto}
+.fh242-skill-head .fh2421-damage{font-size:clamp(1.25rem,2.1vw,1.9rem)!important;font-weight:900!important;color:#ff535b!important;line-height:1;text-shadow:1px 1px 0 #3f0a1b,-1px -1px 0 #3f0a1b;white-space:nowrap}
+.fh2421-requirements{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px;min-width:0;max-width:190px}
+.fh2421-requirement-group{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font-size:.7rem;color:white}
+.fh2421-attribute-token{display:inline-flex;align-items:center;justify-content:center;gap:1px;flex:none;width:23px;height:23px;border:1px solid var(--token-color);color:var(--token-color)!important;background:#23263a;box-shadow:1px 1px #121521;line-height:1;overflow:hidden}
+.fh2421-attribute-token i{font-style:normal;font-size:10px}.fh2421-attribute-token small{font-size:9px;color:var(--token-color)!important}.fh2421-attribute-token img{width:100%;height:100%;object-fit:contain}
+.fh242-dice-marks{display:inline-flex;flex:none;flex-wrap:nowrap;gap:3px;max-width:none;align-items:center;vertical-align:middle}
+.fh242-die{width:clamp(15px,2.5vw,24px);height:clamp(15px,2.5vw,24px);background:#eef0eb;color:#161722;overflow:hidden;flex:none}
+.fh242-die img{display:block;width:100%;height:100%;object-fit:contain}
+.fh242-dice-row{display:flex;align-items:center;gap:7px;min-width:0}
+.fh242-dice-row>div,.fh2421-outcome-text{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.fh242-dice-row small,.fh2421-outcome-text small{font-size:clamp(.7rem,1.2vw,.88rem);line-height:1.35;white-space:normal}
+.fh242-dice-row strong,.fh2421-outcome-text strong{font-size:clamp(.76rem,1.35vw,1.03rem);line-height:1.35;white-space:normal}
+.fh2421-face-fields{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.4fr);gap:12px;align-items:start;margin:8px 0}
+.fh2421-face-picker{min-width:0;border:1px solid #8e93b9;background:#282d46;padding:10px}
+.fh2421-face-picker summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none}.fh2421-face-picker summary:before{content:'▾';color:#ffe6a6}
+.fh2421-face-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.fh2421-face-options label{display:flex;gap:6px;align-items:center;padding:6px;background:#161b2e;border:1px solid #737b9d;cursor:pointer;font-size:.78rem}
+.fh2421-face-options input{width:16px;min-width:16px;height:16px;accent-color:#f7ce81}
+.fh2421-req-edit{display:grid;grid-template-columns:auto minmax(75px,1fr) minmax(75px,1fr) minmax(140px,2fr) auto;gap:8px;align-items:center;margin:8px 0}
+.fh2421-choice-body{display:flex!important;align-items:center;gap:8px;min-width:0;flex:1}
+.fh2421-choice-body .fh2421-outcome-text{min-width:0}
+@media(max-width:600px){.fh2421-face-fields{grid-template-columns:1fr}.fh2421-req-edit{grid-template-columns:auto 1fr 1fr}.fh2421-req-edit .fh-icon-upload{grid-column:1/-1}.fh2421-req-edit>button{grid-column:1/-1}.fh242-die{width:17px;height:17px}.fh2421-attribute-token{width:19px;height:19px}}
+@media(orientation:landscape) and (max-height:550px){.fh242-card-button .fh2421-attribute-token{width:15px;height:15px}.fh242-card-button .fh2421-attribute-token i{display:none}.fh242-card-button .fh2421-damage{font-size:1.18rem!important}.fh242-card-button .fh242-dice-row{gap:4px}.fh242-card-button .fh242-dice-marks{gap:1px}.fh242-card-button .fh242-dice-row small{font-size:.63rem}.fh242-card-button .fh242-dice-row strong{font-size:.69rem}}
+.fh2421-outcome-text.medium small,.fh2421-outcome-text.medium strong{font-size:.76rem}
+.fh2421-outcome-text.dense small,.fh2421-outcome-text.dense strong{font-size:.7rem;line-height:1.45}
+.fh2421-damage-side{max-width:68%}.fh242-skill-name{min-width:2.6em;overflow-wrap:anywhere}.fh242-skill-name strong,.fh242-skill-name small{overflow-wrap:anywhere;max-width:100%}
+@media(orientation:landscape) and (max-height:550px){.fh242-card-button .fh2421-outcome-text.medium small,.fh242-card-button .fh2421-outcome-text.medium strong,.fh242-card-button .fh2421-outcome-text.dense small,.fh242-card-button .fh2421-outcome-text.dense strong{font-size:.62rem}}
