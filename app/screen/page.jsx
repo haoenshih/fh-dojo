@@ -1,4 +1,6 @@
 'use client';
+import {BroadcastStage} from '../broadcast.jsx';
+import {makeTimedFetch,startRefreshLoop} from '../../lib/workspace-load.mjs';
 import {useState,useEffect,useRef} from 'react';
 import {createClient} from '@supabase/supabase-js';
 import {sportOf,modeOf,MODES,ruleLabel} from '../../lib/competition.mjs';
@@ -13,7 +15,7 @@ import {validDraw,eligible} from '../../lib/draw.mjs';
 import {loadScreenDirectory,loadScreenEvent} from '../../lib/projection-data.mjs';
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 // No session storage, no Google sign-in, and no write operations on public screens.
-const db=url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
+const db=url&&key?createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:makeTimedFetch(undefined,12000,3)}}):null;
 const demoEvent={id:'e1',name:'示範・冬季道館挑戰賽',store_id:'demo-store',sport:'戰鬥陀螺',stations:4,status:'running',participant_mode:'individual',format:'single',score_rule:'points',target_score:4};
 const demoMulti={...demoEvent,id:'e2',name:'示範・多人同場晉級賽',participant_mode:'multi',format:'heats',stations:2,heat_size:4,heat_advancers:2};
 const demoDirectory={events:[demoEvent,demoMulti],stores:[{id:'demo-store',name:'FH 示範道館'}]};
@@ -52,29 +54,29 @@ export default function ScreenPage(){
   if(!ready)return;
   const eventId=params.event;
   if(db&&eventId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(eventId)){setConnected(false);setSnap({key:eventId,value:{event:null},last:Date.now(),error:''});return}
-  let stopped=false,running=false,queued=false,timer,debounce,channel,heatIds=new Set();
+  let stopped=false,running=false,channel,loop,heatIds=new Set();
   setConnected(false);setSnap({key:eventId,value:null,last:0,error:''});
   async function refresh(){
-   if(stopped)return;if(running){queued=true;return}running=true;
+   if(stopped||running)return false;running=true;
    try{
     const value=db?(eventId?await loadScreenEvent(db,eventId):await loadScreenDirectory(db)):(eventId?(eventId===demoEvent.id?demoData:eventId===demoMulti.id?demoMultiData:{event:null}):demoDirectory);
-    if(!stopped){heatIds=new Set((value.heats||[]).map(h=>h.id));setSnap({key:eventId,value,last:Date.now(),error:''});}
-   }catch(e){if(!stopped)setSnap(old=>({key:eventId,value:old.key===eventId?old.value:null,last:old.key===eventId?old.last:0,error:e.message||'讀取失敗'}))}
-   finally{running=false;if(queued&&!stopped){queued=false;schedule()}}
+    if(!stopped){heatIds=new Set((value.heats||[]).map(h=>h.id));setSnap({key:eventId,value,last:Date.now(),error:''});}return true;
+   }catch(e){if(!stopped)setSnap(old=>({key:eventId,value:old.key===eventId?old.value:null,last:old.key===eventId?old.last:0,error:e.message||'讀取失敗'}));return false}
+   finally{running=false}
   }
-  function schedule(){if(stopped)return;clearTimeout(debounce);debounce=setTimeout(refresh,180)}
-  reloadRef.current=refresh;refresh();
+  function schedule(){loop?.request()}
+  reloadRef.current=()=>loop?.retry();loop=startRefreshLoop(refresh,{interval:()=>eventId?8000:30000,maxDelay:60000,debounce:250});
   if(db){
-   timer=setInterval(refresh,8000);
+   
    channel=db.channel('fh-public-screen-'+(eventId||'directory')+'-'+Math.random().toString(36).slice(2));
    if(eventId){
-    for(const table of ['matches','entries','heats','event_teams','fh_event_draws','fh_station_calls'])channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'event_id=eq.'+eventId},schedule);
+    for(const table of ['matches','entries','heats','event_teams','fh_event_draws','fh_station_calls','fh_broadcast'])channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'event_id=eq.'+eventId},schedule);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'events',filter:'id=eq.'+eventId},schedule);
     channel.on('postgres_changes',{event:'*',schema:'public',table:'heat_entries'},payload=>{if(heatIds.has(payload.new?.heat_id)||heatIds.has(payload.old?.heat_id))schedule()});
    }else channel.on('postgres_changes',{event:'*',schema:'public',table:'events'},schedule);
    channel.subscribe(status=>{if(!stopped){setConnected(status==='SUBSCRIBED');if(status==='SUBSCRIBED')schedule()}});
   }
-  return()=>{stopped=true;reloadRef.current=null;clearTimeout(debounce);clearInterval(timer);if(channel)db.removeChannel(channel)}
+  return()=>{stopped=true;reloadRef.current=null;loop?.stop();if(channel)db.removeChannel(channel)}
  },[ready,params.event]);
  const validSnap=snap.key===params.event?snap:{value:null,last:0,error:''},data=validSnap.value,model=params.event&&data?.event?screenModel(data):null;
  const actualStation=model&&Number(params.station)>model.stations.length?'all':params.station;
@@ -88,11 +90,12 @@ export default function ScreenPage(){
  const directory=(!params.event&&data?.events?data.events:[]).filter(e=>(store==='all'||e.store_id===store)&&(!search.trim()||e.name.toLowerCase().includes(search.trim().toLowerCase())||sportOf(e).includes(search.trim()))).slice().sort((a,b)=>({running:0,open:1,finished:2}[a.status]??3)-({running:0,open:1,finished:2}[b.status]??3)||String(a.starts_at||'').localeCompare(String(b.starts_at||'')));
  return <div className={'screen-app '+(hidden?'screen-controls-hidden':'')}>
  <div className="screen-top"><a className="screen-logo" href="/">FH <span>道館賽</span></a><div className="screen-heading"><span className="screen-kicker">{model?(data.store?.name||'道館')+' · '+sportOf(data.event):'FH DOJO LEAGUE'}</span><h1>{model?.event.name||'公開賽況投影'}</h1></div><div className="screen-connection"><span className={'screen-link-state '+fresh}>{connection}</span><span>更新 {displayTime(validSnap.last)}</span><strong>{displayTime(now)}</strong></div></div>
- {model&&<div hidden={hidden} className="venue-sound-control"><CallSound calls={data.calls||[]} stations={model.stations}/></div>}
+ {model&&params.view!=='broadcast'&&<div hidden={hidden} className="venue-sound-control"><CallSound calls={data.calls||[]} stations={model.stations}/></div>}
  {!hidden?<div className="screen-toolbar"><div className="screen-controls">{params.event&&<button className="secondary" onClick={()=>{setAuto(false);navigate({event:'',station:'all',view:'stations'})}}>← 選擇賽事</button>}{model&&<><div className="screen-view-tabs">{Object.entries(SCREEN_VIEWS).map(([v,label])=><button key={v} className={params.view===v?'selected':'secondary'} aria-pressed={params.view===v} onClick={()=>showView(v)}>{v==='bracket'?(model.multi?'晉級樹狀圖':'對戰路線圖'):label}</button>)}</div>{params.view==='stations'&&<><select aria-label="投影場地" value={actualStation} onChange={e=>changeStation(e.target.value)}><option value="all">全部場地</option>{model.stations.map(s=><option key={s.station} value={s.station}>{s.station} 號台</option>)}</select><button className="secondary" aria-pressed={auto} onClick={()=>{if(!auto&&actualStation==='all')navigate({station:'1'},true);setAuto(v=>!v)}}>{auto?'停止輪播':'場地輪播'}</button></>}</>}</div><div className="screen-controls"><button className="secondary" onClick={()=>reloadRef.current?.()}>重新整理</button><button className="secondary" onClick={copyLink}>複製投影連結</button><button onClick={toggleFullscreen}>{full?'退出全螢幕':'全螢幕'}</button><button className="secondary" onClick={()=>setHidden(true)}>隱藏控制列</button></div></div>:<button className="screen-show-controls secondary" onClick={()=>setHidden(false)}>顯示控制列</button>}
  {notice&&<div className="screen-notice" role="status">{notice}<button className="secondary" onClick={()=>{setNotice('');setShare('')}}>關閉</button></div>}{share&&<input className="screen-share" aria-label="投影連結" readOnly value={share} onFocus={e=>e.target.select()}/>}
  {!db&&<div className="screen-notice">未設定資料庫，以下為唯讀示範畫面。</div>}{validSnap.error&&<div className="screen-warning" role="alert">未能更新：{validSnap.error}。{data?'保留最後成功取得的畫面。':''}</div>}{fresh==='stale'&&<div className="screen-warning" role="alert">距離最後成功更新已超過 18 秒，請確認連線。</div>}
- {!ready||!data?<Empty>{validSnap.error?'無法讀取資料，請重新整理或回到賽事列表。':'正在讀取公開賽況…'}</Empty>:!params.event?<section className="screen-directory"><div className="screen-section-title"><h2>選擇要投影的賽事</h2><span>{directory.length} 場</span></div><div className="screen-controls"><select aria-label="篩選道館" value={store} onChange={e=>setStore(e.target.value)}><option value="all">全部道館</option>{(data.stores||[]).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input aria-label="搜尋賽事" placeholder="搜尋賽事或競技項目" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="screen-event-grid">{directory.map(e=><button className="screen-event-card" key={e.id} onClick={()=>{setAuto(false);navigate({event:e.id,station:'all',view:'bracket'})}}><span className={'screen-state '+(e.status==='running'?'active':'')}>{STATES[e.status]||e.status}</span><h3>{e.name}</h3><p>{data.stores.find(s=>s.id===e.store_id)?.name||'道館'} · {sportOf(e)} · {e.stations||1} 號台</p><p>{eventTime(e.starts_at)}</p></button>)}</div>{!directory.length&&<Empty>目前沒有符合條件的賽事。</Empty>}</section>:!model?<Empty>找不到指定的公開賽事。請選擇其他賽事。</Empty>:<>
+ {!ready||!data?<Empty>{validSnap.error?'無法讀取資料，請重新整理或回到賽事列表。':'正在讀取公開賽況…'}</Empty>:!params.event?<section className="screen-directory"><div className="screen-section-title"><h2>選擇要投影的賽事</h2><span>{directory.length} 場</span></div><div className="screen-controls"><select aria-label="篩選道館" value={store} onChange={e=>setStore(e.target.value)}><option value="all">全部道館</option>{(data.stores||[]).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><input aria-label="搜尋賽事" placeholder="搜尋賽事或競技項目" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="screen-event-grid">{directory.map(e=><button className="screen-event-card" key={e.id} onClick={()=>{setAuto(false);navigate({event:e.id,station:'all',view:'broadcast'})}}><span className={'screen-state '+(e.status==='running'?'active':'')}>{STATES[e.status]||e.status}</span><h3>{e.name}</h3><p>{data.stores.find(s=>s.id===e.store_id)?.name||'道館'} · {sportOf(e)} · {e.stations||1} 號台</p><p>{eventTime(e.starts_at)}</p></button>)}</div>{!directory.length&&<Empty>目前沒有符合條件的賽事。</Empty>}</section>:!model?<Empty>找不到指定的公開賽事。請選擇其他賽事。</Empty>:<>
+ {params.view==='broadcast'?<BroadcastStage db={db} data={data} model={model} now={now} stale={fresh!=='fresh'}/>:<>
  <div className="screen-summary"><div><span>賽事狀態</span><strong className={data.event.status==='running'?'lime':''}>{STATES[data.event.status]||data.event.status}</strong></div><div><span>賽制／計分</span><strong>{FORMATS[data.event.format]} · {ruleLabel(data.event)}</strong></div><div><span>已排定場次進度</span><strong>{model.done}／{model.total}</strong><div className="screen-progress"><i style={{width:model.progress+'%'}}/></div></div><div><span>有待完成場次的場地</span><strong>{model.active}／{model.stations.length}</strong></div><div><span>最新排定輪次</span><strong>{model.round||'—'}</strong></div></div>
  {data.event.status==='finished'&&<Podium event={data.event} matches={data.matches} name={id=>screenName(data,id)}/>}{data.event.custom_rule&&<div className="screen-rule">{data.event.custom_rule}</div>}
  {params.view==='stations'&&<><div className="screen-section-title"><h2>{actualStation==='all'?'全部場地':actualStation+' 號台'} <span>{MODES[modeOf(data.event)]}</span></h2>{auto&&<span>12 秒輪播中</span>}</div><div className={'screen-stations '+(stations.length===1?'single ':'')+(stations.length>8?'dense-grid':'')}>{stations.map(s=><StationCard key={s.station} data={data} station={s} multi={model.multi} dense={stations.length>8} onSelect={actualStation==='all'?()=>changeStation(String(s.station)):null}/>)}</div></>}
@@ -100,5 +103,6 @@ export default function ScreenPage(){
  {params.view==='draw'&&<>{data.event.status==='open'?<DrawReveal draw={data.draw} entries={data.entries} name={id=>screenName(data,id)} projection/>:<div className="lv-empty">賽事已開賽或結束，請切換至對戰輪次查看正式籤表。</div>}</>}
  {params.view==='results'&&<><div className="screen-section-title"><h2>完賽結果</h2><span>{model.done} 場已完成</span></div><div className="screen-results">{model.recent.map(row=><article className="screen-mini" key={row.id}><div className="screen-match-meta"><span>{row.station} 號台 · 第 {row.round} 輪</span><span>{row.finished_at?eventTime(row.finished_at):'已完成'}</span></div><ScoreRows data={data} row={row} multi={model.multi} compact/></article>)}</div>{!model.recent.length&&<Empty>尚無完賽結果。</Empty>}</>}
  </>}
- <footer className="screen-footer"><span>FH DOJO LEAGUE · 公開觀眾畫面（唯讀）</span><span>資料來源：{db?'Supabase 即時事件＋約 8 秒定時同步':'示範資料'}</span><a href="/">返回主站</a></footer></div>
+ </>}
+ <footer className="screen-footer"><span>FH DOJO LEAGUE · 公開觀眾畫面（唯讀）</span><span>資料來源：{db?'Supabase 即時事件＋定時同步／斷線退避':'示範資料'}</span><a href="/">返回主站</a></footer></div>
 }

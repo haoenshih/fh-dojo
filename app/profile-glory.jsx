@@ -1,4 +1,5 @@
 'use client';
+import {startRefreshLoop} from '../lib/workspace-load.mjs';
 import {useEffect,useState} from 'react';
 import {SeasonTier} from './competition-v226.jsx';
 import {RewardArt} from './glory.jsx';
@@ -28,7 +29,7 @@ export function HallOfFame({db}){
 export function usePublicTitles(db,ids){
  const key=[...new Set(ids.filter(Boolean))].sort().join(',');
  const [reply,R]=useState(null);
- useEffect(()=>{if(!db||!key)return;let live=true;const list=key.split(',');async function load(){try{const results=await Promise.all(Array.from({length:Math.ceil(list.length/100)},(_,i)=>db.rpc('fh_public_titles',{p_players:list.slice(i*100,i*100+100)})));if(live&&!results.some(r=>r.error))R({key,items:Object.assign({},...results.map(r=>r.data))})}catch{}}load();const t=setInterval(load,30000);return()=>{live=false;clearInterval(t)}},[db,key]);return reply?.key===key?reply.items:{};
+ useEffect(()=>{if(!db||!key)return;let live=true;const list=key.split(',');async function load(){try{const items={};for(let i=0;i<list.length;i+=100){if(!live)return false;const r=await db.rpc('fh_public_titles',{p_players:list.slice(i,i+100)});if(r.error)throw r.error;Object.assign(items,r.data)}if(live)R({key,items});return true}catch{return false}}const loop=startRefreshLoop(load,{interval:60000});return()=>{live=false;loop.stop()}},[db,key]);return reply?.key===key?reply.items:{};
 }
 export function DisplayTitle({reward}){return reward?<span className={'fh-equipped-title fh-title-small'+styleClass(reward)}>{reward.name}</span>:null}
 
