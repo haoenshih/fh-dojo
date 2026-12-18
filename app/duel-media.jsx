@@ -1,6 +1,7 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {MEDIA_KEY,DEFAULT_MEDIA,mediaPrefs,mediaCue,SOUND_NOTES,MUSIC_STEP,musicNotes,frequency,openingKey,shouldOpen,resultCue} from '../lib/duel-media.mjs';
+import {MasteryMark} from './duel-mastery.jsx';
 import {RankBadge,AnimatedPoints} from './duel-rank-motion.jsx';
 import {tierInfo,signedDelta} from '../lib/duel-ratings.mjs';
 
@@ -39,8 +40,10 @@ export function useOpening(room,uid,visible,animated){
  useEffect(()=>{if(!intro)return;const t=setTimeout(()=>setIntro(false),2300);return()=>clearTimeout(t)},[intro]);
  useEffect(()=>{if(rev!==1||!visible||!animated)setIntro(false)},[rev,visible,animated]);return {intro,dismiss:()=>setIntro(false)};
 }
-export function Opening({db,own,opp,ownName,oppName,art,dismiss}){
- return <div className="fh-opening" role="region" aria-label="對戰開場"><div className="fh-opening-team team-left"><strong>{ownName}</strong><div>{own.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small></div>)}</div></div><b className="fh-opening-vs">VS</b><div className="fh-opening-team team-right"><strong>{oppName}</strong><div>{opp.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small></div>)}</div></div><button onClick={dismiss}>略過開場</button></div>
+export function Opening({db,room,own,opp,ownName,oppName,art,dismiss}){
+ const [ids,I]=useState({});useEffect(()=>{let live=true;if(room)db.rpc('fh_duel_vs_identity',{p_room:room}).then(r=>{if(live&&!r.error)I(r.data||{})});return()=>{live=false}},[db,room]);
+ const identity=(roster,name)=>{const x=ids[roster.player_id];return <div className="fh-vs-identity">{x?.avatar&&<img src={x.avatar} alt="" referrerPolicy="no-referrer"/>}<strong>{name}</strong>{x&&<small>{tierInfo(x.tier).label} · {x.points} RP</small>}</div>};
+ return <div className="fh-opening" role="region" aria-label="對戰開場"><div className="fh-opening-team team-left">{identity(own,ownName)}<div>{own.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small><MasteryMark character={c}/></div>)}</div></div><b className="fh-opening-vs">VS</b><div className="fh-opening-team team-right">{identity(opp,oppName)}<div>{opp.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small><MasteryMark character={c}/></div>)}</div></div><button onClick={dismiss}>略過開場</button></div>
 }
 export function Settlement({db,room,enabled,uid}){
  const b=room.battle,[state,setState]=useState(null);

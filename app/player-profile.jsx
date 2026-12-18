@@ -1,4 +1,5 @@
 'use client';
+import {MasteryCollection} from './duel-mastery.jsx';
 import {DojoAffiliation} from './dojo-glory.jsx';
 import {useState,useEffect} from 'react';
 import {Collection,RewardArt,useEquipment,SeasonBoard} from './glory.jsx';
@@ -42,6 +43,7 @@ export default function PlayerProfile({db,user,login,target,profile,back,saveNam
  {self&&view==='lineups'&&<Lineups db={db} user={user} login={login}/>}
  {self&&view==='stats'&&<DuelStats db={db} user={user} login={login}/>}
  {self&&view==='ratings'&&<DuelRatings db={db} user={user} login={login}/>}
+ {view==='overview'&&<MasteryCollection key={target} db={db} target={target} self={self}/>}
  {!self&&['overview','history'].includes(view)&&<HeadToHead db={db} user={user} target={target}/>}
  {['overview','history'].includes(view)&&<section className="panel"><div className="section-title"><h3>{view==='overview'?'近期對戰':'歷史紀錄'}</h3>{view==='overview'&&<button className="secondary" onClick={()=>setView('history')}>全部紀錄 →</button>}</div>{!d?.history?.length?<p>尚無完賽紀錄。</p>:<div className="rating-history">{d.history.slice(0,view==='overview'?5:30).map((h,i)=><div key={i}><div><strong>{h.opponent} · {labels[h.result]}</strong><small>PLAKORO {h.mode} · {new Date(h.date).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</small></div><span className={h.delta>0?'rating-plus':h.delta<0?'rating-minus':''}>{h.rated?signedDelta(h.delta)+' RP':'不計分'}</span></div>)}</div>}{view==='history'&&<div className="actions"><button className="secondary" disabled={offset===0||loading} onClick={()=>setOffset(v=>Math.max(0,v-30))}>上一頁</button><button className="secondary" disabled={loading||((d?.history?.length||0)<30&&formal.length<=offset+30)||offset>=9990} onClick={()=>setOffset(v=>v+30)}>下一頁</button></div>}</section>}
  {['overview','history'].includes(view)&&<section className="panel"><h3>正式賽事對戰紀錄</h3>{!formal.length?<p>尚無正式個人對戰紀錄。</p>:<div className="rating-history">{formal.slice(view==='overview'?0:offset,view==='overview'?5:offset+30).map(m=><div key={m.id}><div><strong>{formalData.events.find(e=>e.id===m.event_id)?.name||'賽事'} · {m.winner===target?'勝利':'敗北'}</strong><small>{formalData.events.find(e=>e.id===m.event_id)?.sport} · {formalData.profiles.find(p=>p.id===(m.a===target?m.b:m.a))?.display_name||'選手'} · {m.a===target?m.score_a:m.score_b}:{m.a===target?m.score_b:m.score_a}</small></div><span>{m.finished_at?new Date(m.finished_at).toLocaleDateString('zh-TW'):''}</span></div>)}</div>}</section>}

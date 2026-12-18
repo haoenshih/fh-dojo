@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {ELEMENTS,weaknessBonus,masteryLevel,tierFor,prizeTotal,prizeRows} from '../lib/duel-mastery.mjs';
+import {emptyCharacter,emptySkill,validateCharacter} from '../lib/duel-catalog.mjs';
+import {sportRanking} from '../lib/catalog.mjs';
+test('11種屬性：未設定不觸發，命中追加20，失敗不追加',()=>{assert.equal(ELEMENTS.length,11);for(const element of ELEMENTS){assert.equal(weaknessBonus({element},{weakness:element}),20);assert.equal(weaknessBonus({element},{weakness:element},false),0)}assert.equal(weaknessBonus({},{}),0);assert.equal(weaknessBonus({element:'火'},{weakness:'水'}),0)});
+test('角色與技能弱點和圖片格式驗證',()=>{const c={...emptyCharacter(),code:'M',name:'角色',weakness:'火',skills:[{...emptySkill(),name:'招式',element:'水'}]};assert.equal(validateCharacter(c).weakness,'火');assert.equal(validateCharacter(c).skills[0].element,'水');assert.throws(()=>validateCharacter({...c,weakness:'冰'}));assert.throws(()=>validateCharacter({...c,skills:[{...c.skills[0],element:'冰'}]}))});
+test('養成等級和階段，封頂不溢出',()=>{assert.equal(masteryLevel(0),1);assert.equal(masteryLevel(9000),10);assert.equal(masteryLevel(200000),100);assert.equal(tierFor(1),0);assert.equal(tierFor(10),1);assert.equal(tierFor(100),6)});
+test('16人50分和32人100分完整分配',()=>{assert.equal(prizeTotal(16),50);assert.equal(prizeTotal(32),100);for(const n of [16,32])assert.equal(prizeRows(n).reduce((s,x)=>s+x.people,0),n)});
+test('正式名次獎分更新個人排行榜但不混合競技',()=>{const e={id:'e',store_id:'s',status:'finished',sport:'戰鬥陀螺',participant_mode:'individual',prize_awarded_at:'2026-12-18',prize_awards:[{player_id:'b',points:18}]};const data={events:[e],matches:[{event_id:'e',a:'a',b:'b',status:'done',winner:'a',score_a:4,score_b:0}]};assert.equal(sportRanking(data,'戰鬥陀螺','all','individual')[0].id,'b');assert.equal(sportRanking(data,'戰鬥陀螺','all','individual')[0].points,18);assert.equal(sportRanking(data,'PLAKORO寶可骰','all','individual').length,0)});
