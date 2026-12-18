@@ -1,4 +1,5 @@
 'use client';
+import {SkillContent} from './duel-skill-card.jsx';
 import {useState} from 'react';
 import {BUCKET,EFFECTS,TARGETS} from '../lib/duel-catalog.mjs';
 import {blankLineup,characterOptions,changeCharacter,toggleSkill,confirmRevision} from '../lib/duel-lineups.mjs';
@@ -24,7 +25,6 @@ export function BanSummary({room}){
  if(!bansRevealed(room))return null;
  return <section className="panel ban-summary"><div className="section-title"><h3>本場禁用角色</h3><span className="pill">{noDuplicateBanNames(room)} 個名稱</span></div><div className="ban-summary-grid">{['a','b'].map(s=>{const x=room.ban_choices?.find(b=>b.player_id===room['player_'+s]);return <div key={s}><small>{room['name_'+s]} 的 BAN</small><strong>{x?.character_name||'—'}</strong><span className="ban-cross" aria-hidden="true">×</span></div>})}</div><small>雙方皆不可選擇禁用名稱及其版本。</small></section>
 }
-function SkillDetails({s}){return <details className="ban-skill-detail"><summary>規則</summary>{s.description&&<p>{s.description}</p>}{s.dice_condition&&<p>骰子：{s.dice_condition}</p>}{[['基礎',s.base_effects],['追加',s.extra_effects]].map(([name,list])=>list?.length>0&&<ul key={name}>{list.map((e,i)=><li key={i}>{name}・{EFFECTS[e.type]}・{TARGETS[e.target]}・{e.amount}{e.duration?'／'+e.duration+' 回合':''}{e.condition?'／'+e.condition:''}</li>)}</ul>)}</details>}
 export function RoomDraft({db,room,catalog,disabled,loading,onReload,onLock}){
  const [draft,setDraft]=useState(blankLineup),[search,setSearch]=useState(['','','']);
  const allowed=allowedCatalog(room,catalog),errors=roomLineupIssues(room,draft,catalog),selectedCount=draft.slots.filter(s=>s.character_id).length;
@@ -38,7 +38,7 @@ export function RoomDraft({db,room,catalog,disabled,loading,onReload,onLock}){
  return <section key={i} className={'lineup-slot '+(draft.starter===i?'starter':'')}><div className="lineup-slot-head"><strong>角色 {i+1}</strong><label className="lineup-radio"><input type="radio" name="room-draft-starter" checked={draft.starter===i} onChange={()=>setDraft(v=>({...v,starter:i}))}/>先發</label></div><Art db={db} c={c}/><div className="lineup-slot-body">
  <input aria-label={'搜尋角色 '+(i+1)} placeholder="搜尋角色" value={search[i]} onChange={e=>setSearch(v=>v.map((x,j)=>j===i?e.target.value:x))}/>
  <select aria-label={'本場角色 '+(i+1)} value={s.character_id} onChange={e=>{setDraft(v=>changeCharacter(v,i,allowed.find(x=>x.id===e.target.value)));setSearch(v=>v.map((x,j)=>j===i?'':x))}}><option value="">選擇角色</option>{s.character_id&&!opts.some(x=>x.id===s.character_id)&&<option value={s.character_id} disabled>目前不可用</option>}{opts.map(x=><option key={x.id} value={x.id}>{charLabel(x)}</option>)}</select>
- {c&&<><div className="lineup-skill-head"><strong>{c.max_hp} HP</strong><span>{s.skill_ids.length}/4 招式</span></div>{stale&&<button type="button" className="secondary" onClick={()=>slotUpdate(i,v=>confirmRevision(v,c))}>確認更新後角色</button>}{c.skills.map(skill=>{const pos=s.skill_ids.indexOf(skill.id);return <div className={'lineup-skill '+(pos>=0?'chosen':'')} key={skill.id}><button type="button" className="lineup-skill-select" aria-pressed={pos>=0} disabled={!!stale||(pos<0&&s.skill_ids.length===4)} onClick={()=>slotUpdate(i,v=>toggleSkill(v,skill.id,c))}><span className="lineup-skill-number">{pos>=0?pos+1:'+'}</span><strong>{skill.name}</strong><span>{skill.damage} 傷害</span></button><SkillDetails s={skill}/></div>})}</>}
+ {c&&<><div className="lineup-skill-head"><strong>{c.max_hp} HP</strong><span>{s.skill_ids.length}/4 招式</span></div>{stale&&<button type="button" className="secondary" onClick={()=>slotUpdate(i,v=>confirmRevision(v,c))}>確認更新後角色</button>}{c.skills.map(skill=>{const pos=s.skill_ids.indexOf(skill.id);return <button type="button" className={'lineup-skill fh242-card-button '+(pos>=0?'chosen':'')} key={skill.id} aria-pressed={pos>=0} disabled={!!stale||(pos<0&&s.skill_ids.length===4)} onClick={()=>slotUpdate(i,v=>toggleSkill(v,skill.id,c))}><span className="lineup-skill-number">{pos>=0?pos+1:'+'}</span><SkillContent db={db} s={skill}/></button>})}</>}
  </div></section>})}</div></fieldset>
  <div className="lineup-save"><p>{errors[0]||'三個角色與十二項專屬招式配置完成'}</p><div className="actions"><button className="secondary" disabled={disabled||loading} onClick={onReload}>更新角色</button><button disabled={disabled||loading||errors.length>0} onClick={()=>{if(confirm('確認鎖定本場三個角色與各四招？'))onLock(draft)}}>鎖定本場編隊</button></div></div></section>
 }

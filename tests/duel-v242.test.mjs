@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {emptySkill,emptyCharacter,validateCharacter} from '../lib/duel-catalog.mjs';
+import {emptyOutcome,hasDice,selectedSkill,resultPayload,skillElementBonus,skillTitle} from '../lib/duel-v242.mjs';
+import {weaknessBonus} from '../lib/duel-mastery.mjs';
+import {isSkillAvailable,describeAction} from '../lib/duel-battle.mjs';
+import {effectEntries,effectInputIssues} from '../lib/duel-effects.mjs';
+test('不計弱點對所有成功結果生效；普通失敗無加傷',()=>{assert.equal(weaknessBonus({element:'火',ignore_weakness:true},{weakness:'火'}),0);assert.equal(weaknessBonus({element:'火'},{weakness:'火'}),20);assert.equal(weaknessBonus({element:'火'},{weakness:'火'},false),0)});
+test('指定自身屬性與弱點獨立，骰子條件可選',()=>{const s={element_bonus:{element:'水',amount:30,trigger:'dice'}};assert.equal(skillElementBonus(s,{own_element:'水',weakness:'火'},true),30);assert.equal(skillElementBonus(s,{own_element:'水'},false),0);assert.equal(skillElementBonus(s,{weakness:'水'},true),0)});
+test('連擊期間只允許同一招，結束後照舊冷卻',()=>{const b={phase:'action',current_player:'a'},state={hp:[100,100,100],active:0,blocked:'x',chain_skill:'x'};assert.ok(isSkillAvailable(b,state,'x','a'));assert.ok(!isSkillAvailable(b,state,'y','a'));assert.ok(!isSkillAvailable(b,{...state,chain_skill:null},'x','a'))});
+test('三次擲骰的結果獨立、零成功只保留基礎效果',()=>{const base={type:'heal',target:'self',amount:5,duration:0,condition:''},extra={type:'damage',target:'opponent',amount:10,duration:0,condition:''};const s={base_effects:[base],extra_effects:[extra],outcomes:[{...emptyOutcome(),mode:'roll',effects:[extra]}]};const adjusted=selectedSkill(s,0,[false,false,false]);assert.deepEqual(effectEntries(adjusted,false).map(x=>x.e),[base]);assert.deepEqual(resultPayload(s,0,[true,false,true],{}),{'$outcome':0,'$rolls':[true,false,true]});assert.ok(hasDice(s))});
+test('管理員驗證次數、條件、傷害及新欄位；舊中文日文合併名稱顯示',()=>{const s={...emptySkill(),name:'藤鞭',name_ja:'つるのムチ',ignore_weakness:true,outcomes:[{...emptyOutcome(),mode:'roll',condition:'倒立',amount:'40',rolls:'3'}]};const c={...emptyCharacter(),code:'F',name:'角色',own_element:'草',skills:[s]};assert.equal(validateCharacter(c).skills[0].outcomes[0].amount,40);assert.equal(validateCharacter(c).own_element,'草');assert.deepEqual(skillTitle({name:'藤鞭 つるのムチ'}),{cn:'藤鞭',ja:'つるのムチ'});assert.throws(()=>validateCharacter({...c,skills:[{...s,outcomes:[{...s.outcomes[0],rolls:11}]}]}))});
+test('同時倒下紀錄清楚標示攻擊方淘汰且對手MISS',()=>{assert.match(describeAction({action:'attack',detail:{skill:'撞擊',simultaneous_miss:true}},()=> '玩家'),/攻擊方淘汰，對方無損/)});

@@ -3,7 +3,7 @@ import {SeasonTier} from './competition-v226.jsx';
 import {useCallback,useEffect,useRef,useState} from 'react';
 const bucket='fh-reward-art';
 const sports={'all':'全部項目','戰鬥陀螺':'BEYBLADE X 戰鬥陀螺','PLAKORO寶可骰':'PLAKORO 寶可骰'};
-const kinds={badge:'徽章',avatar:'頭像',frame:'頭像框',title:'稱號',background:'個人背景'};
+const kinds={badge:'徽章',avatar:'頭像',frame:'頭像框',title:'稱號',background:'個人背景',character_fx:'角色特效'};
 const effects={auto:'依稀有度',none:'無動畫',spark:'星光粒子',ice:'冰晶閃爍',fire:'火焰流光',lightning:'雷霆閃光',gold:'金色光效',rainbow:'七彩光效'};
 const palettes={auto:'依稀有度',ocean:'海洋藍',ember:'烈焰橘紅',violet:'雷霆紫',gold:'榮耀金',mint:'薄荷綠',rose:'玫瑰粉'};
 const rarities={common:'普通',rare:'稀有',epic:'史詩',legend:'傳說',limited:'限定'};

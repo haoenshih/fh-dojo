@@ -1,7 +1,8 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {MEDIA_KEY,DEFAULT_MEDIA,mediaPrefs,mediaCue,SOUND_NOTES,MUSIC_STEP,musicNotes,frequency,openingKey,shouldOpen,resultCue} from '../lib/duel-media.mjs';
-import {MasteryMark} from './duel-mastery.jsx';
+import {RewardArt} from './glory.jsx';
+import {LimitedFx,MasteryMark} from './duel-mastery.jsx';
 import {RankBadge,AnimatedPoints} from './duel-rank-motion.jsx';
 import {tierInfo,signedDelta} from '../lib/duel-ratings.mjs';
 
@@ -42,7 +43,7 @@ export function useOpening(room,uid,visible,animated){
 }
 export function Opening({db,room,own,opp,ownName,oppName,art,dismiss}){
  const [ids,I]=useState({});useEffect(()=>{let live=true;if(room)db.rpc('fh_duel_vs_identity',{p_room:room}).then(r=>{if(live&&!r.error)I(r.data||{})});return()=>{live=false}},[db,room]);
- const identity=(roster,name)=>{const x=ids[roster.player_id];return <div className="fh-vs-identity">{x?.avatar&&<img src={x.avatar} alt="" referrerPolicy="no-referrer"/>}<strong>{name}</strong>{x&&<small>{tierInfo(x.tier).label} · {x.points} RP</small>}</div>};
+ const identity=(roster,name)=>{const x=ids[roster.player_id];return <div className="fh-vs-identity"><span className="fh242-vs-avatar">{x?.equipment?.avatar?<RewardArt db={db} reward={x.equipment.avatar}/>:x?.avatar?<img src={x.avatar} alt="" referrerPolicy="no-referrer"/>:<b>FH</b>}<LimitedFx db={db} reward={x?.equipment?.frame}/></span><strong>{name} {x?.equipment?.badge&&<RewardArt db={db} reward={x.equipment.badge} small/>}</strong>{x?.equipment?.title&&<span className="fh242-vs-title">{x.equipment.title.name}</span>}{x&&<small>{tierInfo(x.tier).label} · {x.points} RP</small>}</div>};
  return <div className="fh-opening" role="region" aria-label="對戰開場"><div className="fh-opening-team team-left">{identity(own,ownName)}<div>{own.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small><MasteryMark character={c}/></div>)}</div></div><b className="fh-opening-vs">VS</b><div className="fh-opening-team team-right">{identity(opp,oppName)}<div>{opp.roster.map((c,i)=><div key={i}>{art(c)}<small>{c.name}</small><MasteryMark character={c}/></div>)}</div></div><button onClick={dismiss}>略過開場</button></div>
 }
 export function Settlement({db,room,enabled,uid}){

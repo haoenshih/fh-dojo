@@ -1,4 +1,5 @@
 'use client';
+import {SkillContent} from './duel-skill-card.jsx';
 import {useState,useCallback,useEffect,useRef} from 'react';
 import DuelCatalog from './duel-catalog.jsx';
 import DuelRooms from './duel-rooms.jsx';
@@ -14,8 +15,8 @@ async function pageRows(makeQuery){
 }
 function CardArt({db,c}){const src=c?.image_path?db.storage.from(BUCKET).getPublicUrl(c.image_path).data.publicUrl:null;return <div className="lineup-art">{src?<img src={src} alt={c.name+' 圖片'}/>:<span>FH</span>}</div>}
 function Effects({list}){return list?.length?<ul>{list.map((e,i)=><li key={i}>{EFFECTS[e.type]} · {TARGETS[e.target]} · 數值 {e.amount}{e.duration?' · '+e.duration+' 回合':''}{e.condition?'／'+e.condition:''}</li>)}</ul>:null}
-function Skill({s,slot,disabled,onClick}){
- const pos=slot.skill_ids.indexOf(s.id);return <div className={'lineup-skill '+(pos>=0?'chosen':'')}><button type="button" className="lineup-skill-select" aria-pressed={pos>=0} disabled={disabled||pos<0&&slot.skill_ids.length>=4} onClick={onClick}><span className="lineup-skill-number">{pos>=0?pos+1:'＋'}</span><strong>{s.name}</strong><span>{s.damage} 傷害</span></button><details><summary>招式規則</summary>{s.description&&<p>{s.description}</p>}<h4>基礎效果</h4><Effects list={s.base_effects}/>{!s.base_effects?.length&&<p>無</p>}<h4>骰子追加效果</h4>{s.dice_condition&&<p>{s.dice_condition}</p>}<Effects list={s.extra_effects}/>{!s.extra_effects?.length&&<p>無</p>}</details></div>
+function Skill({s,slot,disabled,onClick,db}){
+ const pos=slot.skill_ids.indexOf(s.id);return <button type="button" className={'lineup-skill fh242-card-button '+(pos>=0?'chosen':'')} aria-pressed={pos>=0} disabled={disabled||pos<0&&slot.skill_ids.length>=4} onClick={onClick}><span className="lineup-skill-number">{pos>=0?pos+1:'＋'}</span><SkillContent db={db} s={s}/></button>
 }
 export function Lineups({db,user,login}){
  const [catalog,setCatalog]=useState([]),[lineups,setLineups]=useState([]),[editor,setEditor]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[msg,setMsg]=useState(''),[search,setSearch]=useState(['','','']);
@@ -47,7 +48,7 @@ export function Lineups({db,user,login}){
  const opts=characterOptions(catalog,editor.slots,i).filter(x=>!search[i]||label(x).toLowerCase().includes(search[i].trim().toLowerCase())||x.id===slot.character_id);
  return <section className={'lineup-slot '+(editor.starter===i?'starter':'')} key={i}><div className="lineup-slot-head"><strong>角色 {i+1}</strong><label className="lineup-radio"><input type="radio" name="starter" checked={editor.starter===i} onChange={()=>setEditor(e=>({...e,starter:i}))}/> 初始上場</label></div>
  <CardArt db={db} c={c}/><div className="lineup-slot-body"><input aria-label={'搜尋角色 '+(i+1)} placeholder="搜尋名稱／編號" value={search[i]} onChange={e=>setSearch(v=>replace(v,i,e.target.value))}/><select aria-label={'角色 '+(i+1)} value={slot.character_id} onChange={e=>{setEditor(v=>changeCharacter(v,i,catalog.find(x=>x.id===e.target.value)));setSearch(v=>replace(v,i,''))}}><option value="">選擇角色</option>{slot.character_id&&!opts.some(x=>x.id===slot.character_id)&&<option value={slot.character_id} disabled>{c?label(c):slot.character_name||'角色已停用或不存在'}（不可用）</option>}{opts.map(x=><option value={x.id} key={x.id}>{label(x)}</option>)}</select>
- {c?<><p className="lineup-hp">{c.name} · HP {c.max_hp}</p>{stale&&<div className="notice">角色資料已更新。請檢查最新技能後確認。<button type="button" className="secondary" onClick={()=>slotChange(i,confirmRevision(slot,c))}>確認新版角色</button></div>}<div className="lineup-skill-head"><strong>專屬招式</strong><span className={slot.skill_ids.length===4?'gold':''}>{slot.skill_ids.length}/4</span></div>{c.skills.map(s=><Skill key={s.id} s={s} slot={slot} disabled={!!stale} onClick={()=>slotChange(i,toggleSkill(slot,s.id,c))}/>)}</>:<p>{slot.character_id?'原角色已不可用，請替換。':'選擇角色後顯示專屬招式。'}</p>}</div></section>})}</div>
+ {c?<><p className="lineup-hp">{c.name} · HP {c.max_hp}</p>{stale&&<div className="notice">角色資料已更新。請檢查最新技能後確認。<button type="button" className="secondary" onClick={()=>slotChange(i,confirmRevision(slot,c))}>確認新版角色</button></div>}<div className="lineup-skill-head"><strong>專屬招式</strong><span className={slot.skill_ids.length===4?'gold':''}>{slot.skill_ids.length}/4</span></div>{c.skills.map(s=><Skill db={db} key={s.id} s={s} slot={slot} disabled={!!stale} onClick={()=>slotChange(i,toggleSkill(slot,s.id,c))}/>)}</>:<p>{slot.character_id?'原角色已不可用，請替換。':'選擇角色後顯示專屬招式。'}</p>}</div></section>})}</div>
  <div className="lineup-save" aria-live="polite"><div>{err&&<p className="error">{err}</p>}{issues.length?<p>{issues[0]}{issues.length>1?'（另 '+(issues.length-1)+' 項）':''}</p>:<p className="gold">三隻角色、十二項招式配置完成</p>}</div><button disabled={busy||loading||issues.length>0} type="submit">{busy?'處理中…':'儲存編隊'}</button></div></fieldset></form>}
  <h3>已儲存編隊</h3>
  {!lineups.length&&!loading&&<div className="empty">尚未建立編隊。</div>}
