@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {ELEMENT_COLORS} from '../lib/duel-mastery.mjs';
 import {battleMotion,motionFrame,MOTION_KEY} from '../lib/duel-motion.mjs';
 
 export function useBattleMotion(room,userId){
@@ -10,7 +11,7 @@ export function useBattleMotion(room,userId){
   const update=()=>setSystemReduced(media.matches);update();setReady(true);
   media.addEventListener?.('change',update);return()=>media.removeEventListener?.('change',update);
  },[]);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const next=motionFrame(room),prev=previous.current;
   if(!next){previous.current=null;clearTimeout(timer.current);setCue(null);return}
   if(!prev||prev.id!==next.id){previous.current=next;clearTimeout(timer.current);setCue(null);return}
@@ -36,9 +37,9 @@ export function MotionBar({cue,motion,systemReduced,toggle,compact=false}){
 export function PortraitFx({cue,slot,revision}){
  if(!cue)return null;
  const change=cue.changes.find(x=>x.slot===slot);
- const style=change?.ko?'ko':cue.swap?'swap':cue.shieldBreak?'shield-break':change?.delta<0?'damage':change?.delta>0?'heal':cue.impact?'impact':cue.attack|| (cue.shieldGain?'shield':'');
+ const style=change?.ko?'ko':cue.swap?'swap':cue.shieldBreak?'shield-break':change?.delta<0?'damage':change?.delta>0?'heal':cue.baseImmune?'guard':cue.impact?'impact':cue.attack|| (cue.shieldGain?'shield':'');
  if(!style)return null;
- return <div key={revision+'-'+style} className={'duel-portrait-fx portrait-'+style} aria-hidden="true"><i/><i/><i/><i/><b/>{change?.ko&&<strong>KO</strong>}{style==='miss'&&<strong className="fh-miss-label">MISS</strong>}{cue.shieldBreak&&<span className="duel-shield-break-label">護盾破碎</span>}</div>
+ return <div key={revision+'-'+style} className={'duel-portrait-fx portrait-'+style} style={{'--impact-color':ELEMENT_COLORS[cue.impactElement]||'#ffe598'}} aria-hidden="true"><i/><i/><i/><i/><b/>{['damage','impact','ko','shield-break','guard'].includes(style)&&<span className="fh2425-impact-pixels">{Array.from({length:8},(_,i)=><em key={i} style={{'--pixel':i}}/>)}</span>}{cue.baseImmune&&<span className="fh2425-guard-label">免疫基礎傷害</span>}{change?.ko&&<strong>KO</strong>}{style==='miss'&&<strong className="fh-miss-label">MISS</strong>}{cue.shieldBreak&&<span className="duel-shield-break-label">護盾破碎</span>}</div>
 }
 export function HPDelta({change,revision}){
  if(!change)return null;

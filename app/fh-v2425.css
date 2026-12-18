@@ -1,0 +1,102 @@
+/* FH V2.42.5: compact global menu / profile — all portals share the menu. */
+.workspace-header,.workspace-header .head-actions{overflow:visible}
+.fh-workspace-menu{position:relative;flex:none;z-index:60}
+.workspace-header:has(.fh-workspace-menu-sheet){position:relative;z-index:60}
+.fh-workspace-menu-trigger{position:relative;display:grid;place-items:center;min-width:44px;min-height:42px;padding:8px 10px!important}
+.fh-workspace-menu-bars{display:flex;flex-direction:column;gap:4px;width:21px}
+.fh-workspace-menu-bars i{display:block;height:2px;background:currentColor;width:100%}
+.fh-menu-badge{position:absolute;right:-4px;top:-5px;padding:1px 5px;background:#ef627e;color:#151628;border:1px solid #f2bfd1;font-size:10px;line-height:1.3}
+.fh-workspace-menu-sheet{position:absolute;right:0;top:calc(100% + 5px);width:min(252px,calc(100vw - 28px));max-height:min(70dvh,470px);overflow:auto;display:grid;gap:5px;padding:8px;background:#303350;border:2px solid #b1a6df;box-shadow:5px 5px #14162a;z-index:61}
+.fh-workspace-menu-sheet button,.fh-workspace-menu-sheet a{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;width:100%;min-height:40px;padding:7px 10px;white-space:normal;font-size:14px}
+.fh-workspace-menu-sheet a{background:#424466;border:1px solid #9294c2;color:#d1eeff;text-decoration:none}
+.fh-workspace-menu-sheet .fh-menu-auth{color:#212435;background:linear-gradient(110deg,#c8ff38,#ffe8a5);border:2px solid #b5d74d;margin-bottom:3px;font-weight:800}
+.fh-workspace-menu-sheet button b{color:#ffdf9a}
+.fh-profile .fh-profile-row{display:flex;flex-wrap:nowrap;gap:8px;padding:8px}
+.fh-profile .fh-profile-identity{min-width:0;flex:1}
+.fh-profile .fh-profile-identity h2{font-size:clamp(16px,3.4vw,29px);overflow-wrap:anywhere;margin:0}
+.fh-profile .fh-profile-row>.fh-avatar{flex:none;width:clamp(48px,13vw,76px);height:clamp(48px,13vw,76px)}
+.fh-profile .fh-edit-nickname{flex:none;min-height:30px;font-size:11px;padding:5px 7px;white-space:nowrap;margin-left:auto}
+.fh-profile .fh-sports-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}
+.fh-profile .fh-sport-record{min-width:0;padding:clamp(6px,1.2vw,12px);gap:6px;box-shadow:none}
+.fh-profile .fh-sport-record header{gap:4px;align-items:flex-start;padding-bottom:5px}
+.fh-profile .fh-sport-record h3{min-width:0;font-size:clamp(13px,2vw,19px);line-height:1.2}
+.fh-profile .fh-sport-record h3 small{display:block;font-size:clamp(9px,1.2vw,12px);font-weight:500;line-height:1.1;margin-bottom:3px}
+.fh-profile .fh-sport-record header span{font-size:clamp(15px,2.8vw,23px)}
+.fh-profile .fh-sport-rank{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.fh-profile .fh-sport-rank strong{font-size:clamp(16px,3.3vw,27px);overflow-wrap:anywhere;line-height:1.1}
+.fh-profile .fh-sport-rank small{font-size:clamp(9px,1.4vw,12px);line-height:1.3}
+.fh-profile .fh-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.fh-profile .fh-stat-grid>div{padding:4px 3px;gap:2px;overflow-wrap:anywhere}
+.fh-profile .fh-stat-grid small{font-size:10px}
+.fh-profile .fh-stat-grid strong{font-size:clamp(12px,2.8vw,19px)}
+.fh-sport-details summary{cursor:pointer;font-size:11px;color:#e1e5fa}
+.fh-sport-details[open] summary{margin-bottom:5px}
+.fh-sport-details>small{font-size:10px;line-height:1.35}
+.fh-sport-details p{font-size:11px;margin:4px 0}
+.fh2425-mastery .section-title{gap:6px}
+.fh2425-mastery .section-title button{padding:5px 7px;min-height:30px;font-size:11px}
+.fh-mastery-tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fh-mastery-tools input{flex:1;min-width:80px;width:100px;padding:5px 7px;min-height:32px;font-size:12px}
+.fh-mastery-tools label{display:flex;align-items:center;gap:4px;font-size:11px}
+.fh-mastery-tools select{max-width:125px;min-height:32px;padding:5px;font-size:11px}
+.fh-mastery-banners{display:grid;gap:4px;min-width:0}
+.fh-mastery-banner{display:grid;grid-template-columns:minmax(36px,.65fr) minmax(65px,1.7fr) minmax(23px,.55fr) minmax(40px,.8fr) minmax(23px,.55fr);align-items:center;gap:3px;padding:5px 4px;border:1px solid #8582af;background:linear-gradient(100deg,#2b3a56,#36324f);font-size:clamp(10px,2.6vw,15px);font-variant-numeric:tabular-nums}
+.fh-mastery-banner>span{min-width:0;overflow-wrap:anywhere;text-align:center}
+.fh-mastery-banner .fh-banner-name{display:flex;gap:4px;align-items:center;text-align:left}
+.fh-banner-name img{width:28px;height:28px;object-fit:cover;object-position:center 40%;border:1px solid #a9acd3;flex:none}
+.fh-banner-name strong{min-width:0;overflow-wrap:anywhere;line-height:1.1}
+.fh-mastery-columns{background:#1d233b;color:#cfd8f6;font-weight:bold;font-size:11px;min-height:26px}
+.fh-banner-level{color:var(--master,#e8dbfc);font-weight:bold}
+.fh-mastery-favorite{border-color:#f9d888;background:linear-gradient(105deg,#4d4267,#303656)}
+@media(max-width:420px){
+ .fh-profile .fh-profile-v225{padding:6px!important}
+ .fh-profile .fh-profile-row{padding:6px}
+ .fh-profile .fh-sport-record{padding:5px 4px}
+ .fh-profile .fh-sport-rank .rank-badge{max-width:46px}
+ .fh-profile .fh-featured{gap:4px;padding:6px}
+ .fh-banner-name img{width:23px;height:26px}
+ .fh-mastery-banner{gap:2px;padding:4px 3px}
+}
+/* Timed attack -> impact -> HP -> turn change. Visuals never change game state. */
+.fh-landscape-shell .fh-base-immunity{border:1px solid #6393cb;background:#e5edff;color:#285182;padding:2px 4px;font-size:11px;line-height:1.15}
+.fh2424-compact .fh-turn-active .battle-fighter-name{border-color:#e9d56f;background:linear-gradient(90deg,#5b568a,#455266);box-shadow:inset 3px 0 #ffdb7d}
+.fh2424-compact .fh-turn-active .battle-fighter-name>span{color:#ffe398;font-weight:bold}
+.fh2424-compact .battle-turn{isolation:isolate}
+.fh2424-compact .battle-turn .duel-turn-wave{z-index:-1}
+.fh2424-compact .motion-on .fh2425-turn-flash .duel-turn-wave{animation:fh2425-turn-sweep .55s .88s steps(12,end) both;background:linear-gradient(110deg,transparent 0 35%,#ffe6a566 45%,#fff9d999 48%,transparent 58%)}
+.fh2424-compact .motion-on .fh-turn-active .battle-fighter-name{transition:border-color .2s,box-shadow .2s}
+.fh2424-compact .motion-on .fh-fighter-art.fx-strike{animation:fh2425-strike .68s steps(12,end) both}
+.fh2424-compact .motion-on .fh-fighter-art.fx-hurt,.fh2424-compact .motion-on .fh-fighter-art.fx-impact{animation:fh2425-hit .48s .22s steps(8,end) both}
+.fh2424-compact .motion-on .fh-fighter-art.fx-ko{animation:fh2425-ko 1s .24s steps(12,end) both}
+.fh2424-compact .motion-on .fh-fighter-art.fx-guard{animation:fh2425-guard .5s .24s ease-out both}
+.fh2424-compact .motion-on .fh-fighter-art.fx-miss{animation:fh2425-miss .5s steps(8,end) both}
+.fh2424-compact .motion-on .fh-fighter-art.fx-swap{animation:fh2425-enter .55s .22s steps(10,end) both}
+.fh2424-compact .motion-on .fh-swap-depart{animation:fh2425-leave .24s steps(6,end) both;display:grid;place-items:center}
+.fh2424-compact .motion-on .fh2425-hp-anim{animation:fh2425-hp .46s .28s steps(12,end) both}
+.fh2424-compact .motion-on .duel-hp-delta{animation-delay:.28s}
+.fh2424-compact .duel-portrait-fx{z-index:3;pointer-events:none}
+.fh2424-compact .motion-on .duel-portrait-fx b,.fh2424-compact .motion-on .duel-portrait-fx i{animation-delay:.24s}
+.fh2425-impact-pixels{position:absolute;inset:0;pointer-events:none}
+.fh2425-impact-pixels em{position:absolute;left:50%;top:48%;width:clamp(4px,1.5vh,9px);height:clamp(4px,1.5vh,9px);background:var(--impact-color,#ffe598);border:1px solid #fff0ca;box-shadow:0 0 2px #35324d;opacity:0;transform:rotate(calc(var(--pixel)*45deg))}
+.fh2424-compact .motion-on .fh2425-impact-pixels em{animation:fh2425-pixel .44s .24s steps(8,end) both}
+.fh2425-guard-label{position:absolute;z-index:4;top:18%;left:50%;transform:translateX(-50%);white-space:nowrap;border:2px solid #e0e7ff;background:#476caa;color:white;padding:3px;font-size:clamp(10px,2vh,15px)}
+.fh2424-compact .motion-on .fh2425-guard-label{animation:fh2425-guard-label .85s .20s both}
+.fh2424-compact .motion-on .fh-hit-stage{animation:fh2425-frame .42s .23s steps(6,end) both;border-color:#fff0bb}
+@keyframes fh2425-strike{0%,100%{transform:none}18%{transform:translateX(calc(var(--fh-dir)*-7px)) scale(.95)}39%{transform:translateX(calc(var(--fh-dir)*20px)) scale(1.08)}52%{transform:translateX(calc(var(--fh-dir)*10px))}76%{transform:translateX(calc(var(--fh-dir)*-3px))}}
+@keyframes fh2425-hit{0%,100%{transform:none;filter:none;opacity:1}18%{transform:translateX(calc(var(--fh-dir)*-8px));filter:brightness(1.4)}37%{transform:translateX(4px);opacity:.58}55%{transform:translateX(-4px);opacity:1;filter:brightness(1.2)}75%{transform:translateX(2px);opacity:.78}}
+@keyframes fh2425-ko{0%{opacity:1;filter:none;transform:none}23%{transform:translateX(5px);opacity:.85}40%{transform:translateY(6px);filter:saturate(.5)}100%{transform:translateY(13px) scale(.78);opacity:.42;filter:grayscale(1)}}
+@keyframes fh2425-guard{0%,100%{filter:none}45%{filter:drop-shadow(0 0 6px #7badff)}}
+@keyframes fh2425-miss{0%,100%{transform:none}35%{transform:translateX(calc(var(--fh-dir)*9px))}65%{transform:translateX(calc(var(--fh-dir)*-3px))}}
+@keyframes fh2425-enter{0%{opacity:0;transform:translateX(calc(var(--fh-dir)*-18px)) scale(.80)}100%{opacity:1;transform:none}}
+@keyframes fh2425-leave{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(calc(var(--fh-dir)*-28px)) scale(.75)}}
+@keyframes fh2425-hp{from{width:var(--hp-before)}to{width:var(--hp-after)}}
+@keyframes fh2425-turn-sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes fh2425-pixel{0%{opacity:0;transform:rotate(calc(var(--pixel)*45deg)) translateX(4px)}24%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--pixel)*45deg)) translateX(clamp(22px,8vh,48px))}}
+@keyframes fh2425-frame{0%,100%{opacity:0}35%{opacity:.75}65%{opacity:.25}}
+@keyframes fh2425-guard-label{0%,100%{opacity:0}20%,78%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fh2424-compact .fh2425-hp-anim,.fh2424-compact .fh2425-impact-pixels em,.fh2424-compact .fh2425-guard-label,.fh2424-compact .fh-fighter-art,.fh2424-compact .duel-turn-wave{animation:none!important}}
+
+.fh-profile .fh26-current{padding:4px;min-width:0;overflow-wrap:anywhere}
+.fh-profile .fh26-tier{gap:3px;flex-wrap:wrap}
+.fh-profile .fh26-tier strong{font-size:12px}
+.fh-profile .fh26-tier .fh26-badge{flex:none;width:29px;height:33px}
