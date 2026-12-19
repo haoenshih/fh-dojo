@@ -19,7 +19,7 @@ test('測試中心部署包含完整的 ES 模組依賴、SQL 和 WebAssembly �
     const url=new URL(m[2],'https://test.invalid/test-engine/'+a);
     const dep=url.pathname.split('/').pop();
     assert.ok(allowed.has(dep),a+' -> 缺少 '+dep);
-    if(dep.endsWith('.mjs'))assert.equal(url.search,'?v=2628',a+' -> '+dep);
+    if(dep.endsWith('.mjs'))assert.equal(url.search,'?v=2629',a+' -> '+dep);
    }
   }else if(a.endsWith('.wasm')){
    assert.equal(response.headers.get('content-type'),'application/wasm');

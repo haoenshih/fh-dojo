@@ -38,7 +38,7 @@ try{
   if(url.protocol==='file:')return new Response(await readFile(url),{status:200,headers:{'Content-Type':url.pathname.endsWith('.wasm')?'application/wasm':'application/octet-stream'}});
   throw Error('測試引擎不允許外部網路：'+url.protocol);
  };
- await import('./test-lab-worker.mjs?v=2628');
+ await import('./test-lab-worker.mjs?v=2629');
  parentPort.on('message',data=>self.onmessage({data}));
  `);
  w=new Worker(path.join(dir,'harness.mjs'));
@@ -57,6 +57,7 @@ try{
   });
  }
  assert.equal(await call('init'),true);
+ assert.equal((await call('advancedDemo')).length,6);
  let t=await call('createTournament',{count:4,stations:2,target:4,format:'single'});
  assert.equal(t.entries.length,4);
  t=await call('auto',true);
@@ -64,5 +65,5 @@ try{
  const review=await call('reviewCardDemo');assert.equal(review.reviewTest.verified,true);
  let d=await call('createDuel',true,'a');assert.equal(d.ban_choices.length,2);assert.equal(d.rosters.length,2);
  d=await call('autoDuel',true);assert.equal(d.battle.phase,'finished');
- console.log('V2.62.8 '+(built?'正式建置輸出':'部署資源')+' Worker：PGlite 初始化、4人賽事、異議/選手證、寶可骰 BAN 與自動完賽通過（完全本機）。');
+ console.log('V2.62.9 '+(built?'正式建置輸出':'部署資源')+' Worker：PGlite 初始化、4人賽事、異議/選手證、寶可骰 BAN 與自動完賽通過（完全本機）。');
 }finally{if(w)await w.terminate();await rm(dir,{recursive:true,force:true})}

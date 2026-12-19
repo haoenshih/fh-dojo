@@ -10,7 +10,7 @@ try{
  await db.exec('create role service_role');await lab.init(files.map(sql).join('\n'));for(const f of ['upgrade-v241.sql','upgrade-v242.sql','upgrade-v2421.sql','upgrade-v2425.sql','upgrade-v260.sql','upgrade-v262.sql'])await db.exec(sql(f));
  await lab.bots(3);await lab.as(OWNER);
  const old=(await q("insert into public.duel_characters(code,name,max_hp,status,skills) values('ENOLD','舊卡',100,'draft',$1::jsonb) returning *",[j([{...emptySkill(),name:'舊招式'}])]))[0];
- await db.exec('reset role');await db.exec(sql('upgrade-v2622.sql'));await db.exec(sql('upgrade-v2622.sql'));await db.exec(sql('upgrade-v2623.sql'));await lab.as(OWNER);
+ await db.exec('reset role');await db.exec(sql('upgrade-v2622.sql'));await db.exec(sql('upgrade-v2622.sql'));await db.exec(sql('upgrade-v2623.sql'));await db.exec(sql('upgrade-v2629.sql'));await lab.as(OWNER);
  assert.deepEqual((await q('select skills from public.duel_characters where id=$1',[old.id]))[0].skills,old.skills);
  const a=BOT(1),b=BOT(2),chars=[];
  for(let i=0;i<3;i++){
