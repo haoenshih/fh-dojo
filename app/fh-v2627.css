@@ -1,0 +1,65 @@
+/* Standalone, high-contrast FH referee console; no player/dojo sidebar. */
+.fh-arena-root{width:100%;max-width:none;min-height:100dvh;margin:0;padding:clamp(8px,1.3vw,22px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#1b203a;color:#f6f2ff}
+.fh-arena-root *{box-sizing:border-box}
+.fh-arena-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;border:1px solid #777ca5;background:#303751;padding:8px 12px;box-shadow:3px 3px #111525}
+.fh-arena-brand,.fh-arena-top-actions,.fh-arena-station,.fh-arena-sync{display:flex;align-items:center;gap:10px}
+.fh-arena-brand b{background:linear-gradient(135deg,#ffe694,#ff99b0);color:#20243d;font-size:24px;padding:6px 8px;box-shadow:3px 3px #111525}
+.fh-arena-context{min-width:0;text-align:center;display:grid;gap:2px}
+.fh-arena-context small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c4c9df}
+.fh-arena-top-actions a,.fh-arena-top-actions button{white-space:nowrap}
+.fh-arena-root button,.fh-arena-back{min-height:44px;margin:0}
+.fh-arena-back{display:grid;align-items:center;padding:0 12px;border:1px solid #8e92b8;background:#404767;color:#fff;text-decoration:none}
+.fh-arena-meta,.fh-arena-callbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fh-arena-meta select{width:auto;min-width:94px;padding:6px 12px;min-height:42px}
+.fh-arena-sync{font-size:13px;flex-wrap:wrap;color:#c9c9df}
+.fh-online{color:#9efcc3}.fh-offline{color:#ffb799}
+.fh-arena-callbar{justify-content:flex-start;gap:8px;font-size:14px}
+.fh-arena-callbar button{min-height:36px;padding:5px 12px}
+.fh-arena-callbar button:last-child{margin-left:auto}
+.fh-arena-main,.fh-arena-score{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.fh-arena-sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2.5vw,34px);position:relative;flex:1}
+.fh-arena-side{--team:#75defe;--team-bg:#163554;display:flex;flex-direction:column;border:3px solid var(--team);background:linear-gradient(170deg,var(--team-bg),#1b2037);box-shadow:4px 4px #101526;min-width:0;overflow:hidden}
+.fh-arena-side.side-b{--team:#ff8795;--team-bg:#512936}
+.fh-arena-side h2{font-size:clamp(16px,2.2vw,32px);text-align:center;line-height:1.25;margin:0;padding:9px 8px;color:var(--team);background:#14192f99;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fh-arena-number{display:grid;place-items:center;min-height:100px;flex:1;font-size:clamp(72px,min(23vw,34vh),280px);font-weight:900;line-height:1.04;color:#fff;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:5px 5px #0f1527;padding:3px 6px}
+.fh-arena-number.reached{color:#d5ff6c}
+.fh-arena-vs{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);background:#191c35;border:2px solid #b0b1cf;padding:9px 5px;color:#fff;font-weight:900;box-shadow:2px 3px #0c1023;z-index:1;pointer-events:none}
+.fh-arena-points{display:grid;grid-template-columns:2fr 1fr;gap:6px;padding:8px}
+.fh-arena-points.blade{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fh-arena-points button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:5px 2px;background:var(--team);color:#172237;border:2px solid #fff7;box-shadow:2px 2px #0f172b;touch-action:manipulation;font-weight:800}
+.fh-arena-points button b{font-size:clamp(26px,4vw,48px);line-height:1}
+.fh-arena-points button small{font-size:clamp(10px,1.15vw,16px);color:inherit;font-weight:900}
+.fh-arena-points button.fh-arena-add{font-size:clamp(32px,5vw,70px);min-height:72px}
+.fh-arena-points button.fh-arena-minus,.fh-arena-points button.fh-arena-manual{background:#333e59;color:#fff;border-color:#a0a5bf;font-size:16px;min-height:40px}
+.fh-arena-points.blade .fh-arena-minus,.fh-arena-points.blade .fh-arena-manual{grid-column:span 2}
+.fh-arena-root button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.fh-arena-bottom{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
+.fh-arena-bottom button{min-width:0;font-size:clamp(14px,2vw,24px);min-height:54px;padding:8px}
+.fh-arena-bottom .fh-arena-final{background:#d6ff61;color:#192137;border:2px solid #ebff9e;font-weight:900}
+.fh-arena-hint,.fh-arena-next{margin:0;padding:7px 10px;border:1px solid #7786a7;background:#2a3852;text-align:center;font-size:14px}
+.fh-arena-hint.reached{color:#d6ff61}
+.fh-arena-empty{margin:auto;width:min(100%,760px);text-align:center;padding:20px;border:1px solid #8689b3;background:#303952}
+.fh-arena-empty .fh-arena-settings{text-align:left}
+.fh-arena-special,.fh-arena-heat{min-width:0;padding:10px;background:#303952;border:1px solid #9096b1}
+.fh-arena-overlay{position:fixed;inset:0;background:#0b1026c9;z-index:1000;display:flex;justify-content:flex-end}
+.fh-arena-drawer{width:min(100%,660px);height:100%;overflow:auto;overscroll-behavior:contain;background:#252c49;border-left:2px solid #a29ac9;padding:16px;box-shadow:-5px 0 #14192a}
+.fh-arena-drawer header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fh-arena-drawer header h2{margin:0}
+.fh-arena-drawer nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.fh-arena-settings{padding:12px;border:1px solid #8d93af;background:#303955;margin:10px 0;min-width:0}
+.fh-arena-settings h3{margin:0 0 8px;color:#ffdfa0}
+.fh-arena-assignment,.fh-arena-toggle{display:flex;align-items:center;gap:10px;margin:8px 0}
+.fh-arena-assignment b{white-space:nowrap}.fh-arena-assignment select{min-width:0;flex:1}
+.fh-arena-toggle input{width:22px;height:22px;flex:none}
+.fh-finish-table{overflow:auto}
+.fh-finish-table table{width:100%;border-collapse:collapse}
+.fh-finish-table th,.fh-finish-table td{padding:8px;border-bottom:1px solid #858ba6;text-align:center;white-space:nowrap}
+.fh-finish-profile .section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fh-finish-profile .section-title h3{margin:0}
+.fh-finish-bar{--bar:#7ae4ff;margin:10px 0}
+.fh-finish-bar.over{--bar:#ffe184}.fh-finish-bar.burst{--bar:#ff9ab9}.fh-finish-bar.xtreme{--bar:#c6ff77}
+.fh-finish-bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.fh-finish-track{height:9px;background:#191f38;border:1px solid #8890ae}
+.fh-finish-track i{height:100%;display:block;background:var(--bar)}
+@media(max-width:650px){.fh-arena-root{gap:7px;padding:8px}.fh-arena-top{gap:6px;padding:6px}.fh-arena-brand{gap:5px}.fh-arena-brand b{font-size:19px}.fh-arena-brand strong{font-size:13px}.fh-arena-context strong{font-size:13px}.fh-arena-context small{font-size:11px}.fh-arena-top-actions{gap:4px}.fh-arena-back{padding:0 7px;font-size:12px}.fh-arena-top-actions button{padding:5px 8px}.fh-arena-points.blade{grid-template-columns:repeat(2,minmax(0,1fr))}.fh-arena-points.blade .fh-arena-minus,.fh-arena-points.blade .fh-arena-manual{grid-column:span 1;font-size:12px}.fh-arena-points{padding:5px;gap:5px}.fh-arena-number{min-height:108px;font-size:clamp(64px,24vw,130px)}.fh-arena-vs{padding:5px 3px;font-size:12px}.fh-arena-bottom button{padding:7px 4px}.fh-arena-sides{gap:12px}.fh-arena-sync{font-size:11px}}
+@media(orientation:landscape) and (max-height:550px){.fh-arena-root{padding:5px;gap:4px}.fh-arena-top{padding:3px 8px}.fh-arena-brand b{font-size:18px;padding:4px}.fh-arena-top-actions button,.fh-arena-back{min-height:32px;padding:3px 10px}.fh-arena-meta select,.fh-arena-callbar button{min-height:28px;padding:3px 9px}.fh-arena-main,.fh-arena-score{gap:4px}.fh-arena-side h2{padding:3px;font-size:16px}.fh-arena-number{font-size:clamp(48px,20vh,108px);min-height:54px}.fh-arena-points.blade{grid-template-columns:repeat(4,minmax(0,1fr))}.fh-arena-points{padding:4px;gap:4px}.fh-arena-points button{min-height:38px;padding:3px 1px}.fh-arena-points button b{font-size:23px}.fh-arena-points button small{font-size:10px}.fh-arena-points.blade .fh-arena-minus,.fh-arena-points.blade .fh-arena-manual{min-height:28px;grid-column:span 2}.fh-arena-bottom button{min-height:36px;padding:4px}.fh-arena-next,.fh-arena-hint{padding:2px;font-size:12px}}
