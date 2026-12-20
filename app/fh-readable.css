@@ -1,0 +1,57 @@
+/* FH V2.69.1 — clear readable type, keep the original pixel graphics and UI borders. */
+:root{--fh-readable-font:system-ui,-apple-system,BlinkMacSystemFont,"Microsoft JhengHei","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif}
+html{ -webkit-text-size-adjust:100%;text-size-adjust:100% }
+body{font-family:var(--fh-readable-font)!important;font-size:16px;line-height:1.5;letter-spacing:0;background:radial-gradient(ellipse at 95% 0,#634e882b,transparent 43%),radial-gradient(ellipse at 0 65%,#4b94bb18,transparent 48%),var(--bg)}
+body *,body *::before,body *::after{text-shadow:none!important}
+button,input,textarea,select,.fh-landscape-shell,.fh-landscape-shell *:not(svg):not(path){font-family:var(--fh-readable-font)!important;letter-spacing:normal}
+h1,h2,h3,h4{letter-spacing:normal;line-height:1.3}
+.workspace-header h1,.section-title h2,.workspace-shell>main>.panel>h2,.workspace-shell .fh-wizard>h2,.fh-official-assignments h2{background:none!important;color:#ffe4a8!important;-webkit-text-fill-color:currentColor}
+.fh-equipped-title{background:none!important;color:#ffe4a8!important;-webkit-text-fill-color:currentColor;animation:none!important;filter:none!important}
+input::placeholder,textarea::placeholder{opacity:1;color:#bac4d9}
+.workspace-shell main,.team-center,.team-center .panel,.tl-wrap{min-width:0}
+.team-center .team-detail{display:grid;gap:10px}
+.team-center .team-edit>summary,.team-center .team-create>summary{font-weight:650;cursor:pointer;padding:8px 0;min-height:36px}
+.team-center .team-description{font-size:14px;line-height:1.5}
+.team-center .team-card-head{gap:10px;flex-wrap:nowrap}
+.team-center .team-line{overflow-wrap:anywhere}
+.team-center .team-detail-actions{flex-wrap:wrap}
+.team-center .team-stat-grid{margin-top:8px}
+.team-detail .tl-unified{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:16px;background-color:#252a45;background-image:linear-gradient(115deg,var(--tl-dark),#24253f);overflow:visible;animation:none!important;filter:none!important}
+.team-detail .tl-unified .tl-emblem{width:70px;height:70px}
+.tl-header-info{min-width:0}
+.tl-header-info h2{color:#fff!important;margin:0 0 6px;font-size:clamp(20px,3vw,28px);font-weight:750;overflow-wrap:anywhere}
+.tl-header-info p{font-size:14px;margin:6px 0 0;color:#e2e7f4;line-height:1.45;overflow-wrap:anywhere}
+.tl-header-badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tl-header-badges b{font-size:13px;line-height:1.35;border:1px solid var(--tl);background:#171b30;padding:2px 6px;color:var(--tl);overflow-wrap:anywhere}
+.tl-recruit{display:inline-block;color:#e6ffcf;background:#244338;border:1px solid #759b83;padding:1px 5px;margin-left:4px;font-size:13px}
+.tl-close{align-self:start;min-height:38px;font-size:14px;padding:7px 10px;white-space:nowrap}
+.tl-description{grid-column:1/-1;border-top:1px solid #a0acd350;padding-top:9px;margin:0;color:#f0f1f7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl-fallback-emblem{font-size:16px;text-align:center;overflow-wrap:anywhere;padding:4px}
+.team-detail .tl-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.team-detail .tl-metrics small,.team-detail .tl-progress{font-size:13px;color:#e5e8f3}
+.team-detail .tl-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));overflow:visible;white-space:normal;padding:0}
+.team-detail .tl-tabs button{min-height:40px;white-space:normal;padding:6px;font-size:14px}
+.team-detail .tl-person-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.tl-person-info b,.tl-person-info small{display:block}
+.tl-person-info small{color:#e1e4ef;font-size:13px}
+.team-detail .tl-collection .locked{opacity:1;background:#25283d;border-color:#626a83;color:#e0e2eb}
+.team-detail .tl-collection small{font-size:13px;line-height:1.45}
+.team-detail .tl-battle-row{white-space:normal;font-size:14px}
+.team-detail .tl-battle-row span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:740px){
+ .workspace-shell .panel,.workspace-shell .event-card{min-width:0}
+ .workspace-shell input,.workspace-shell select,.workspace-shell textarea{font-size:16px;max-width:100%}
+ .workspace-shell .fh-profile .fh-sport-record h3{font-size:14px}
+ .workspace-shell .fh-profile .fh-sport-record h3 small,.workspace-shell .fh-profile .fh-sport-rank small,.workspace-shell .fh-profile .fh-stat-grid small,.workspace-shell .fh-sport-details summary,.workspace-shell .fh-sport-details p{font-size:12px;line-height:1.45}
+ .workspace-shell .fh-profile .fh-edit-nickname{font-size:13px;min-height:36px}
+ .fh2425-mastery .fh-mastery-banner{font-size:12px;line-height:1.4}
+ .fh2425-mastery .fh-mastery-columns{font-size:12px}
+ .team-detail .tl-unified{grid-template-columns:auto minmax(0,1fr);padding:11px;gap:9px}
+ .team-detail .tl-unified .tl-emblem{width:56px;height:56px}
+ .tl-header-info h2{font-size:21px}
+ .tl-close{grid-column:1/-1;justify-self:end;min-height:36px}
+ .tl-description{padding-top:7px}
+ .team-detail .tl-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .team-detail .tl-person{gap:6px}
+ .team-detail .tl-person button{padding:6px;font-size:13px;min-height:36px}
+}
