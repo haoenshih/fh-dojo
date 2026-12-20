@@ -55,3 +55,16 @@ input::placeholder,textarea::placeholder{opacity:1;color:#bac4d9}
  .team-detail .tl-person{gap:6px}
  .team-detail .tl-person button{padding:6px;font-size:13px;min-height:36px}
 }
+.fh-rank-v2692 .fh-rankrow{grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:7px}
+.fh-rank-identity{min-width:0;display:flex;align-items:center;gap:8px}
+.fh-rank-identity>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.fh-rank-avatar{position:relative;isolation:isolate;display:grid;place-items:center;width:36px;height:36px;background:#20263f;flex:none;border:1px solid #8c98bd;overflow:hidden}
+.fh-rank-avatar>img,.fh-rank-avatar>.fh-reward-art{position:absolute;inset:0;width:100%;height:100%;z-index:1;object-fit:cover}
+.fh-rank-initial{color:#f8e0ac;font-weight:bold}
+.fh-rank-frame{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fh-rank-frame .fh-reward-art{width:100%;height:100%;background:none}
+.fh-rank-identity .rank-v217{--em-size:21px;gap:4px;font-size:11px;display:flex}
+.fh-rank-identity .rank-v217 b{font-size:11px}
+.fh-rank-identity strong{display:block;line-height:1.35}
+.fh-rank-identity .fh-rank-profile{white-space:normal;overflow-wrap:anywhere;text-align:left}
+@media(max-width:650px){.fh-home-ranks{grid-template-columns:1fr!important}.fh-rank-v2692 .fh-rankrow{font-size:14px}.fh-rank-avatar{width:40px;height:40px}}

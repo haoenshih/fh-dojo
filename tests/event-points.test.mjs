@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {winBonus,marginPoints,podiumPoints} from '../lib/event-points.mjs';
+import {winBonus,marginPoints,podiumPoints,POINT_DEFAULTS} from '../lib/event-points.mjs';
 import {sportRanking} from '../lib/catalog.mjs';
 import {nextRound} from '../lib/tournament.mjs';
 test('V2.63.1 勝場／勝差及名次獎分級距',()=>{
@@ -26,3 +26,5 @@ test('V2.63.1 單淘汰四強後另排季軍賽，不影響冠軍',()=>{
  const done=[...matches,...r.rows.map(m=>({...m,round:2,group_name:m.group,winner:m.a,status:'done'}))];
  assert.equal(nextRound(e,entries,done).champion,'a');
 });
+
+test('V2.69.2 可調整規則與新設門檻，預設規則維持不變',()=>{const rule={...POINT_DEFAULTS,win_first:5,win_step:4,margin_first:3,margin_step:4,loss_step:5,podium:[[1,0,0],...POINT_DEFAULTS.podium.slice(1)]};assert.equal(winBonus(3,rule),13);assert.equal(marginPoints(true,4,2,rule),7);assert.equal(marginPoints(false,1,4,rule),-15);assert.equal(podiumPoints(8,1,rule),1);assert.equal(winBonus(3),5)});
