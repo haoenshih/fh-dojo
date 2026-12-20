@@ -26,7 +26,7 @@ test('平台管理員與道館工作台分離，只有 owner 可進入平台管�
 test('裁判僅有總覽及裁判，不能進入建立賽事或道館設定',()=>{
  const a=access(role('referee'));
  assert.equal(portalAllowed('dojo',a),true);
- assert.deepEqual(tabs('dojo',a),['dojoHome','referee','broadcast','duelReview','scoreReview','cardLookup','dojoLeagueDesk']);
+ assert.deepEqual(tabs('dojo',a),['dojoHome','referee','broadcast','duelReview','scoreReview','cardLookup','dojoLeagueDesk','teamLeagueDesk']);
  for(const t of ['staff','createEvent','eventOps','storeSettings','dojoGloryManage','dojoAnnouncements'])assert.equal(portalTab('dojo',t,a),'dojoHome');
 });
 test('混合職務依功能切換授權道館範圍',()=>{
@@ -34,7 +34,7 @@ test('混合職務依功能切換授權道館範圍',()=>{
  const stores=['A','B','C'].map(id=>({id}));
  assert.ok(tabs('dojo',a).includes('eventOps'));
  assert.ok(tabs('dojo',a).includes('referee'));
- for(const tab of ['referee','duelReview','eventOps','createEvent','staff','storeSettings']){
+ for(const tab of ['referee','duelReview','teamLeagueDesk','eventOps','createEvent','staff','storeSettings']){
   assert.deepEqual(scopedStores(stores,a,scoreScope(tab)?'referee':'admin').map(s=>s.id),scoreScope(tab)?['A','B']:['A']);
  }
 });

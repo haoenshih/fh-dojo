@@ -44,6 +44,7 @@ import {PORTALS,DEFAULT_TAB,portalAllowed,portalGroups,portalTab,portalGroup,sco
 import DuelReviewDesk from './duel-review.jsx';
 import {normalizeCode,validCode} from '../lib/duel-rooms.mjs';
 import TeamCenter from './teams.jsx';
+import {TeamLeagueDesk} from './team-league.jsx';
 import MembershipCenter from './membership.jsx';
 import {membershipStatus,membershipDate} from '../lib/membership.mjs';
 import {ROLE_LABELS,staffAccess,scopedStores,activeStaffStore,staffEvents,currentByStation,storeMetrics,mayChangeAssignment} from '../lib/staff.mjs';
@@ -229,6 +230,7 @@ export default function Workspace({portal='player',refereeStandalone=false}){
  {tab==='dojoGlory'&&<DojoCenter db={db} user={user} stores={data.stores}/>}
  {tab==='dojoGloryManage'&&canAdmin&&<>{staffHeader()}{activeStore&&<DojoManage key={activeStoreId} db={db} store={activeStore}/>}</>}
  {tab==='dojoRules'&&owner&&<DojoRules db={db}/>}
+ {tab==='teamLeagueDesk'&&canReferee&&<>{staffHeader()}{activeStore&&<TeamLeagueDesk key={'team-'+activeStoreId} db={db} store={activeStore} data={data} user={user}/>}</>}
  {tab==='dojoLeagueDesk'&&canReferee&&<>{staffHeader()}{activeStore&&<DojoLeagueDesk key={activeStoreId} db={db} store={activeStore} stores={data.stores} manager={manage(activeStoreId)} owner={owner} user={user}/>}</>}
  {tab==='testLab'&&owner&&<TestLab key={user?.id}/>}
  {tab==='competitionAdmin'&&owner&&<CompetitionAdmin db={db}/>}
