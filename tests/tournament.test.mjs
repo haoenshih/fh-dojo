@@ -14,3 +14,11 @@ test('雙淘汰多種人數，所有非冠軍均負兩次',()=>{for(let n=2;n<=3
 test('雙淘汰決賽重置',()=>{let e={format:'double'},p=[{player_id:'a',seed:1},{player_id:'b',seed:2}],m=[{a:'a',b:'b',winner:'a',round:1,status:'done',score_a:4,score_b:0},{a:'a',b:'b',winner:'b',round:2,status:'done',score_a:0,score_b:4}];assert.equal(nextRound(e,p,m).rows.length,1)});
 test('分組循環每組每對只相遇一次',()=>{let {matches}=simulate('round_robin',10);let played=matches.filter(x=>x.b);assert.equal(played.length,20);assert.equal(new Set(played.map(x=>[x.a,x.b].sort().join(':'))).size,20)});
 test('瑞士制輪數、奇數輪空',()=>{let {matches}=simulate('swiss',11);assert.equal(Math.max(...matches.map(x=>x.round)),4);assert.equal(matches.filter(x=>!x.b).length,4)});
+
+test('所有2至256人單淘汰，首輪補齊且往後無輪空',()=>{
+ for(let n=2;n<=256;n++){
+  const {matches}=simulate('single',n),size=2**Math.ceil(Math.log2(n)),first=matches.filter(x=>x.round===1);
+  assert.equal(first.length,size/2,n);assert.equal(first.filter(x=>!x.b).length,size-n,n);
+  assert.equal(matches.filter(x=>x.b).length,n-1,n);assert.ok(matches.filter(x=>!x.b).every(x=>x.round===1),n);
+ }
+});

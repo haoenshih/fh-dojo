@@ -20,11 +20,11 @@ test('actual draw uses attendance rather than capacity and confirms only recorde
  g=singleBracket({...event,status:'finished',champion:'d'},[...rows,match(2,1,'a','d','d')],4);
  assert.equal(g.champion,'d');assert.ok(g.links.every(l=>l.confirmed));
 });
-test('non-power-of-two, revived or different pairing never implies a fixed live route',()=>{
+test('first-round bye supports fixed routes; revived or different pairing never implies a fixed live route',()=>{
  const rows=[match(1,1,'a','b','a'),match(1,2,'c','d','d')];
  assert.equal(singleBracket({...event,status:'running',revival_enabled:true},rows),null);
  assert.equal(singleBracket({...event,status:'running'},[...rows,match(2,1,'a','c')]),null);
- assert.equal(singleBracket({...event,status:'running'},[rows[0],match(1,2,'c',null,'c')]),null);
+ assert.equal(singleBracket({...event,status:'running'},[rows[0],match(1,2,'c',null,'c')]).columns[0].nodes[1].bye,true);
  assert.equal(singleBracket({...event,format:'swiss'},[]),null);
  assert.equal(singleBracket({...event,capacity:11},[],4).fixed,false);
 });

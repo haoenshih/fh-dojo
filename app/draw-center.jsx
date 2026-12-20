@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {eligible,validDraw,shuffleDraw,swapSlots,podium} from '../lib/draw.mjs';
+import {eligible,validDraw,shuffleDraw,swapSlots,podium,firstKnockoutPairs} from '../lib/draw.mjs';
 import {screenHref} from '../lib/projection.mjs';
 import './live-v229.css';
 
@@ -17,7 +17,7 @@ export function usePublishedDraw(db,eventId,enabled){
 export function DrawReveal({draw,entries,name,projection=false}){
  if(!draw)return <div className="lv-empty">等待主辦人公開抽籤結果。</div>;
  if(!validDraw(draw.slots,eligible(entries)))return <div className="lv-empty">報到名單已更新，等待重新抽籤。</div>;
- return <section className={'lv-draw-reveal '+(projection?'lv-draw-project':'')} aria-label="公開抽籤結果"><div className="lv-section-head"><h3>公開抽籤結果</h3><span>第 {draw.revision} 版 · {draw.slots.length} 位</span></div><div className="lv-draw-grid" key={draw.event_id+':'+draw.revision}>{draw.slots.filter((_,i)=>i%2===0).map((a,j)=><article key={a} style={{animationDelay:Math.min(j*110,1800)+'ms'}}><small>第 {j+1} 場{!draw.slots[j*2+1]?' · 輪空':''}</small>{[a,draw.slots[j*2+1]].map((id,i)=><div key={i}><span>{id?name(id):'輪空'}</span>{draw.seeds?.includes(id)&&<b>種子 {draw.seeds.indexOf(id)+1}</b>}</div>)}</article>)}</div></section>
+ return <section className={'lv-draw-reveal '+(projection?'lv-draw-project':'')} aria-label="公開抽籤結果"><div className="lv-section-head"><h3>公開抽籤結果</h3><span>第 {draw.revision} 版 · {draw.slots.length} 位</span></div><div className="lv-draw-grid" key={draw.event_id+':'+draw.revision}>{firstKnockoutPairs(draw.slots).map(({a,b},j)=><article key={a} style={{animationDelay:Math.min(j*110,1800)+'ms'}}><small>第 {j+1} 場{!b?' · 輪空':''}</small>{[a,b].map((id,i)=><div key={i}><span>{id?name(id):'輪空'}</span>{draw.seeds?.includes(id)&&<b>種子 {draw.seeds.indexOf(id)+1}</b>}</div>)}</article>)}</div></section>
 }
 export default function DrawCenter({db,event,entries,name,refresh}){
  const state=usePublishedDraw(db,event.id,true),published=state.row;
@@ -39,13 +39,13 @@ export default function DrawCenter({db,event,entries,name,refresh}){
  }
  return <section className="lv-draw-editor"><div className="lv-section-head"><div><h3>抽籤管理</h3><p>已報到 {ids.length} 位 · {published?'公開第 '+current+' 版':'尚未公開'}</p></div><a className="screen-launch" href={screenHref(event.id,'all','draw')} target="_blank" rel="noopener noreferrer">公開抽籤投影 ↗</a></div>
  {state.error&&<div role="alert" className="error">無法讀取抽籤資料：{state.error}</div>}{error&&<div role="alert" className="error">{error}</div>}{message&&<p role="status">{message}</p>}
- <p>種子按加入順序編號。隨機抽籤會將種子分散；之後可點兩個籤位交換。非 2 的次方人數可能輪空，最後一位首輪輪空。</p>
+ <p>種子按加入順序編號。隨機抽籤會將種子分散；之後可點兩個籤位交換。未滿完整淘汰籤表的空位全部安排在首輪，輪空者直接晉級，不需計分。</p>
  <div className="lv-seeds">{ids.map(id=><button type="button" key={id} className="secondary" disabled={busy} aria-pressed={seeds.includes(id)} onClick={()=>{T(s=>s.includes(id)?s.filter(x=>x!==id):[...s,id]);S([]);X(-1);Q('種子已調整，請重新抽籤')}}>{seeds.includes(id)?'種子 '+(seeds.indexOf(id)+1)+' · ':''}{name(id)}</button>)}</div>
  <div className="lv-actions"><button disabled={busy||ids.length<2||!!state.error} onClick={shuffle}>{slots.length||published?'重新隨機抽籤':'隨機抽籤'}</button><button className="secondary" disabled={busy||!published} onClick={load}>載入已公開籤表</button></div>
- {valid&&<><div className="lv-slot-grid" key={motion}>{slots.map((id,i)=><button key={i} disabled={busy} type="button" className="secondary" aria-pressed={selected===i} style={{animationDelay:Math.min(i*45,1100)+'ms'}} onClick={()=>{if(selected===-1)X(i);else{S(s=>swapSlots(s,selected,i));X(-1);Q('籤位已調整，請重新公開')}}}><small>籤位 {i+1} · 第 {Math.floor(i/2)+1} 場</small><strong>{name(id)}</strong>{seeds.includes(id)&&<small>種子 {seeds.indexOf(id)+1}</small>}</button>)}</div><div className="lv-actions"><button disabled={busy||same||base!==current||!!state.error} onClick={()=>action(false)}>公開目前籤表</button><button disabled={busy||!same||!!state.error} onClick={()=>action(true)}>確認開賽・鎖定籤表</button></div></>}
+ {valid&&<><div className="lv-slot-grid" key={motion}>{slots.map((id,i)=><button key={i} disabled={busy} type="button" className="secondary" aria-pressed={selected===i} style={{animationDelay:Math.min(i*45,1100)+'ms'}} onClick={()=>{if(selected===-1)X(i);else{S(s=>swapSlots(s,selected,i));X(-1);Q('籤位已調整，請重新公開')}}}><small>籤位 {i+1} · 第 {firstKnockoutPairs(slots).findIndex(m=>m.a===id||m.b===id)+1} 場{firstKnockoutPairs(slots).some(m=>m.a===id&&!m.b)?' · 輪空':''}</small><strong>{name(id)}</strong>{seeds.includes(id)&&<small>種子 {seeds.indexOf(id)+1}</small>}</button>)}</div><div className="lv-actions"><button disabled={busy||same||base!==current||!!state.error} onClick={()=>action(false)}>公開目前籤表</button><button disabled={busy||!same||!!state.error} onClick={()=>action(true)}>確認開賽・鎖定籤表</button></div></>}
  </section>
 }
-export function Podium({event,matches,name}){const results=podium(event,matches);if(!results.length)return null;return <section className="lv-podium" aria-label="頒獎台">{results.map(r=><article key={r.id} className={'lv-place place-'+r.place}><span>{r.place===1?'冠軍':r.place===2?'亞軍':r.place===4?'殿軍':event.prize_awarded_at?'季軍':'並列季軍'}</span><strong>{r.place===1?'🏆 ':r.place===2?'🥈 ':r.place===3?'🥉 ':''}{name(r.id)}</strong>{r.points!=null&&<small>+{r.points} 競技積分</small>}</article>)}</section>}
+export function Podium({event,matches,name}){const results=podium(event,matches);if(!results.length)return null;return <section className="lv-podium" aria-label="頒獎台">{results.map(r=><article key={r.id} className={'lv-place place-'+r.place}><span>{r.place===1?'冠軍':r.place===2?'亞軍':r.place===4?'殿軍':(event.prize_awarded_at||event.event_points_v2)?'季軍':'並列季軍'}</span><strong>{r.place===1?'🏆 ':r.place===2?'🥈 ':r.place===3?'🥉 ':''}{name(r.id)}</strong>{r.points!=null&&<small>+{r.points} 競技積分</small>}</article>)}</section>}
 export function BotDraw({t,name,busy,publish}){
  const ids=eligible(t.entries),key=ids.join(',');const [slots,S]=useState([]),[seeds,T]=useState([]),[pick,P]=useState(-1),[version,V]=useState(0);
  useEffect(()=>{S([]);T([]);P(-1)},[key]);

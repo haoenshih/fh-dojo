@@ -28,7 +28,7 @@ export default function PlayerProfile({db,user,login,target,profile,back,saveNam
  const motion=useRankMotion(self?target:null,self?r:null,d?.starts_at);
  if(!user)return <section className="panel"><h2>個人中心</h2><p>登入查看自己的頭像、段位、編隊與歷史。</p><button onClick={login}>Google 登入</button></section>;
  const display=d?.name||profile?.display_name||'玩家';
- const formal=(formalData?.matches||[]).filter(m=>m.status==='done'&&m.b&&[m.a,m.b].includes(m.winner)&&[m.a,m.b].includes(target)&&formalData.events.some(e=>e.id===m.event_id&&e.participant_mode==='individual')).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at)));
+ const formal=(formalData?.matches||[]).filter(m=>!m.event_bot_match&&m.status==='done'&&m.b&&!formalData.profiles.some(p=>p.event_bot_event_id&&[m.a,m.b].includes(p.id))&&[m.a,m.b].includes(m.winner)&&[m.a,m.b].includes(target)&&formalData.events.some(e=>e.id===m.event_id&&e.participant_mode==='individual')).sort((a,b)=>String(b.finished_at).localeCompare(String(a.finished_at)));
  const group=view==='collection'?'collection':['seasons','hall'].includes(view)?'seasons':['catalog','lineups'].includes(view)?'prep':['stats','ratings','history'].includes(view)?'records':'overview';
  const tabs=self?[['overview','主頁'],['prep','備戰'],['records','戰績'],['seasons','賽季'],['collection','成就收藏']]:[['overview','主頁'],['records','歷史紀錄']];
  function go(id){const next=id==='prep'?'lineups':id==='records'?'history':id;if(view==='lineups'&&next!==view&&!confirm('離開編隊？未儲存的內容不會保留。'))return;setView(next);setOffset(0)}

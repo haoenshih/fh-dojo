@@ -14,8 +14,9 @@ export default function SingleBracket({graph,name,projection=false}){
   <div className="sb-scroll" ref={ref} tabIndex={0} aria-label="可左右及上下捲動的單淘汰籤表"><div className="sb-size" style={{width:graph.width*scale,height:graph.height*scale}}><div className="sb-canvas" style={{width:graph.width,height:graph.height,transform:`scale(${scale})`}}>
    <svg className="sb-wires" width={graph.width} height={graph.height} aria-hidden="true">{graph.links.map(l=><path key={l.key} d={bracketPath(l)} className={l.confirmed?'confirmed':''}/>)}</svg>
    {graph.columns.map(c=><div key={c.label+c.x}><h4 className="sb-column" style={{left:c.x,width:G.card}}>{c.label}<small>{c.nodes.length} 場</small></h4>{c.nodes.map(m=><article key={m.key} className={'sb-match '+(m.match?.status==='done'?'done':'')} style={{left:m.x,top:m.y,width:G.card,height:G.height}} aria-label={`第 ${m.round} 輪第 ${m.position} 場`}>
-     {m.players.map((p,i)=><div key={i} className={'sb-row '+(!p.id?'empty':m.match?.status==='done'&&m.match.winner===p.id?'winner':'')}><span title={p.id?n(p.id):undefined}>{p.id?n(p.id):m.round===1&&graph.preview?'空位':'待定'}</span><b>{p.id?p.score??'—':'—'}</b></div>)}
+     {m.players.map((p,i)=><div key={i} className={'sb-row '+(!p.id?'empty':m.match?.status==='done'&&m.match.winner===p.id?'winner':'')}><span title={p.id?n(p.id):undefined}>{p.id?n(p.id):m.bye?'輪空・直接晉級':m.round===1&&graph.preview?'空位':'待定'}</span><b>{p.id?p.score??'—':'—'}</b></div>)}
     </article>)}</div>)}
   </div></div></div>
+ {graph.bronze&&<div className="panel"><h4>季軍賽</h4><p>{n(graph.bronze.a)} · {graph.bronze.score_a} : {graph.bronze.score_b} · {n(graph.bronze.b)}</p>{graph.bronze.winner&&<strong>季軍：{n(graph.bronze.winner)}</strong>}</div>}
  </section>
 }
