@@ -1,4 +1,5 @@
 'use client';
+import {effectiveRoster} from '../lib/duel-battle.mjs';
 import {useState,useEffect,useRef} from 'react';
 import {REVIEW_LABELS,reviewControls,reasonValid,consentMode} from '../lib/duel-review.mjs';
 import {describeAction} from '../lib/duel-battle.mjs';
@@ -18,7 +19,7 @@ export function ReviewConsent({db,room,user,fresh,busy,onConsent}){
  return <><section className="panel duel-review-consent"><h3>實體裁判協助</h3>{mode==='accepted'?<><p>已共同授權：{room.review_store_name}。該道館具裁判權限且未參賽的人員可暫停、撤銷最末動作及恢復對戰。</p>{room.battle.referee_paused&&<p className="review-paused">裁判處理中，雙方暫時無法操作。</p>}</>:mode==='request'?<><p>選擇道館並由對手確認，才會開放此房間給該道館裁判查看與介入。</p>{loadError&&<p className="error">{loadError}</p>}<div className="actions"><select aria-label="選擇裁判道館" value={store} onChange={e=>setStore(e.target.value)}><option value="">選擇道館</option>{stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select><button disabled={disabled||!store} onClick={()=>onConsent(store,'request')}>申請裁判</button></div></>:<><p>{room.review_store_name} · {mode==='pending'?'等待對手同意':'對手提出裁判協助申請'}</p><div className="actions">{mode==='confirm'&&<button disabled={disabled} onClick={()=>{if(confirm('同意讓此道館裁判查閱本場紀錄及介入操作？授權後本房間不可更換道館。'))onConsent(room.review_store_id,'accept')}}>同意授權</button>}<button className="secondary" disabled={disabled} onClick={()=>onConsent(room.review_store_id,'cancel')}>{mode==='pending'?'撤回申請':'拒絕申請'}</button></div></>}</section><ReviewHistory room={room}/></>
 }
 function SideStatus({room,side}){
- const b=room.battle,s=b['state_'+side],roster=room.rosters.find(r=>r.player_id===room['player_'+side])?.roster||[];
+ const b=room.battle,s=b['state_'+side],roster=effectiveRoster(room.rosters.find(r=>r.player_id===room['player_'+side])?.roster,s);
  return <article className="review-side"><h3>{room['name_'+side]} <small>{b.current_player===room['player_'+side]?'原定行動方':''}</small></h3>{roster.map((c,i)=><div key={i} className="review-hp-row"><div><strong>{c.name}</strong><small>{s.active===i?'上場':s.hp[i]===0?'淘汰':'備戰'} · {s.hp[i]} / {c.max_hp} HP</small></div><div className="battle-hp-track"><i style={{width:Math.max(0,Math.min(100,s.hp[i]/c.max_hp*100))+'%'}}/></div></div>)}<p>冷卻：{roster[s.active]?.skills?.find(k=>k.id===s.blocked)?.name||'無'} · 持續狀態 {(s.effects||[]).length} 項</p></article>
 }
 export default function DuelReviewDesk({db,storeId,storeName,user}){
