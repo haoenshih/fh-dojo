@@ -5,6 +5,7 @@ import {readRpc} from '../lib/workspace-load.mjs';
 import {prepareImage} from '../lib/dojo-art.mjs';
 import {TEAM_THEMES,TEAM_EMBLEMS,TEAM_MODES,TEAM_STATES,TEAM_ROLES,TEAM_REWARDS,TEAM_ACHIEVEMENTS,teamTier,teamLevel,validLineup} from '../lib/team-league.mjs';
 import './team-league.css';
+import './shop.css';
 const fmt=v=>new Date(v).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});
 async function call(db,n,p={}){if(!db)throw Error('尚未設定資料庫');const r=await db.rpc(n,p);if(r.error)throw r.error;return r.data}
 function useRemote(db,n,args,interval=0,enabled=true){const key=JSON.stringify(args),[data,D]=useState(null),[error,E]=useState(''),[tick,T]=useState(0);
@@ -30,7 +31,7 @@ export function TeamLeagueProfile({db,team,data,user,roster,name,onClose,memberA
  return <section className={'tl-wrap tl-'+(i.theme||'violet')}>
  <header className={'tl-banner tl-unified '+(xp.level>=5?'tl-banner-unlocked ':'')+(xp.level>=30?'tl-legend ':'')+(xp.level>=50?'tl-mythic':'')} style={i.cover_path?{backgroundImage:'linear-gradient(90deg,#16172df2,#16172ddd),url('+JSON.stringify(imageUrl(db,i.cover_path))+')'}:undefined}>
  {r.data?<Emblem db={db} identity={i} level={xp.level}/>:<span className="tl-emblem tl-fallback-emblem">{team.tag?.trim()||team.name?.slice(0,2)||'FH'}</span>}
- <div className="tl-header-info"><h2>{team.name}</h2>{r.data&&<div className="tl-header-badges"><b>LV.{xp.level}</b><b>{teamTier(s.points,settings.team_tiers)}</b>{titleName(i.equipped_title)&&<b>{titleName(i.equipped_title)}</b>}</div>}<p>隊長：{name(team.owner_id)} · {roster.length} 人 <span className="tl-recruit">{team.recruiting!==false?'開放招募':'暫停招募'}</span></p></div>
+ <div className="tl-header-info"><h2>{team.name}</h2>{r.data&&<div className="tl-header-badges"><b>LV.{xp.level}</b><b>{teamTier(s.points,settings.team_tiers)}</b>{titleName(i.equipped_title)&&<b>{titleName(i.equipped_title)}</b>}{i.shop_decoration&&<b className={'tl-shop-deco shop-deco-'+i.shop_decoration}>◆ 商城戰旗</b>}</div>}<p>隊長：{name(team.owner_id)} · {roster.length} 人 <span className="tl-recruit">{team.recruiting!==false?'開放招募':'暫停招募'}</span></p></div>
  <button className="secondary tl-close" onClick={onClose}>關閉詳情</button>
  {team.description&&<p className="tl-description">{team.description}</p>}
  </header>

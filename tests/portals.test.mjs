@@ -5,10 +5,10 @@ import {portalAllowed,portalGroups,portalTab,portalGroup,scoreScope,publicEventH
 const role=(role,store_id='A',user_id='me')=>({role,store_id,user_id});
 const access=(...rows)=>staffAccess(rows,'me');
 const tabs=(portal,a)=>portalGroups(portal,a).flatMap(g=>g.items.map(([id])=>id));
-test('玩家首頁只顯示四個整合功能，不顯示管理員和裁判',()=>{
+test('玩家首頁只顯示五個整合功能，不顯示管理員和裁判',()=>{
  for(const a of [access(),access(role('owner'))]){
-  assert.deepEqual(portalGroups('player',a).map(g=>g.id),['competition','duel','social','account']);
-  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','teams','friends','dojoGlory','profile','notifications','pushSettings','resultReview','playerCard']);
+  assert.deepEqual(portalGroups('player',a).map(g=>g.id),['competition','duel','shop','social','account']);
+  assert.deepEqual(tabs('player',a),['events','live','rank','seasonRank','duel','shop','teams','friends','dojoGlory','profile','notifications','pushSettings','resultReview','playerCard']);
   assert.equal(portalTab('player','memberAdmin',a),'events');
  }
  assert.equal(portalAllowed('admin',access()),false);
@@ -62,3 +62,5 @@ test('通知設定屬於個人區，推播管理僅平台 owner',()=>{
  assert.equal(portalTab('admin','pushAdmin',manager),'platformHome');
  assert.equal(portalTab('player','pushAdmin',owner),'events');
 });
+
+test('商城合併單一入口，貨幣與商品管理僅平台管理員',()=>{assert.equal(portalGroup('player','shop',access()).id,'shop');for(const t of ['shopAdmin','coinAdmin']){assert.equal(portalTab('admin',t,access(role('owner'))),t);assert.equal(portalTab('player',t,access(role('owner'))),'events')}});
